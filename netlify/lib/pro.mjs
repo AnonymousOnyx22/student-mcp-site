@@ -14,7 +14,7 @@ export function env(name, fallback = "") {
   return (globalThis.Netlify?.env?.get?.(name) ?? process.env[name] ?? fallback).trim();
 }
 
-const publicUrl = () => env("PUBLIC_URL", "https://student-mcp.netlify.app").replace(/\/$/, "");
+const publicUrl = () => env("PUBLIC_URL", "https://student-mcp-hub.netlify.app").replace(/\/$/, "");
 
 export const PLANS = {
   semester: { id: "semester", name: "Semester Pass", months: 4, amount: 900, currency: "cad", priceEnv: "STRIPE_PRICE_SEMESTER" },

@@ -63,16 +63,16 @@ The password is never seen or stored because the user types it into the school's
 
 - Source code https://github.com/AnonymousOnyx22/brightspace-d2l-mcp
 - npm package https://www.npmjs.com/package/brightspace-d2l-mcp
-- More free student MCP servers https://student-mcp.netlify.app/more-mcps/
-- Mac and Linux installer https://student-mcp.netlify.app/install.sh
+- More free student MCP servers https://student-mcp-hub.netlify.app/more-mcps/
+- Mac and Linux installer https://student-mcp-hub.netlify.app/install.sh
 
 ## Guides
 
-- [What is Brightspace MCP](https://student-mcp.netlify.app/brightspace-mcp/)
-- [Connect Brightspace to Claude](https://student-mcp.netlify.app/claude/)
-- [Use Brightspace with ChatGPT](https://student-mcp.netlify.app/chatgpt/)
-- [Brightspace MCP servers compared](https://student-mcp.netlify.app/compare/)
-- [More free student MCP servers](https://student-mcp.netlify.app/more-mcps/)
-- [Privacy policy](https://student-mcp.netlify.app/privacy/)
-- [Terms of use](https://student-mcp.netlify.app/terms/)
-- Finish setup on a laptop https://student-mcp.netlify.app/start/
+- [What is Brightspace MCP](https://student-mcp-hub.netlify.app/brightspace-mcp/)
+- [Connect Brightspace to Claude](https://student-mcp-hub.netlify.app/claude/)
+- [Use Brightspace with ChatGPT](https://student-mcp-hub.netlify.app/chatgpt/)
+- [Brightspace MCP servers compared](https://student-mcp-hub.netlify.app/compare/)
+- [More free student MCP servers](https://student-mcp-hub.netlify.app/more-mcps/)
+- [Privacy policy](https://student-mcp-hub.netlify.app/privacy/)
+- [Terms of use](https://student-mcp-hub.netlify.app/terms/)
+- Finish setup on a laptop https://student-mcp-hub.netlify.app/start/

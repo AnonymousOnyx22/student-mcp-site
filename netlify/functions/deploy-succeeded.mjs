@@ -1,7 +1,7 @@
 // Runs after every successful deploy and tells IndexNow (Bing, Yandex, Seznam,
 // Naver; Bing also feeds ChatGPT search and DuckDuckGo) to recrawl every page
 // in the sitemap, so new and changed pages show up in days instead of weeks.
-const SITE = "https://student-mcp.netlify.app";
+const SITE = "https://student-mcp-hub.netlify.app";
 const KEY = "30c4a83d2f99f7d438de543bdabc7419";
 
 export default async () => {
@@ -11,7 +11,7 @@ export default async () => {
     const res = await fetch("https://api.indexnow.org/indexnow", {
       method: "POST",
       headers: { "content-type": "application/json; charset=utf-8" },
-      body: JSON.stringify({ host: "student-mcp.netlify.app", key: KEY, keyLocation: `${SITE}/${KEY}.txt`, urlList }),
+      body: JSON.stringify({ host: "student-mcp-hub.netlify.app", key: KEY, keyLocation: `${SITE}/${KEY}.txt`, urlList }),
       signal: AbortSignal.timeout(10_000),
     });
     console.log(`IndexNow: submitted ${urlList.length} URLs, status ${res.status}`);

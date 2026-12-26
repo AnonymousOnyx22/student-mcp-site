@@ -1,6 +1,6 @@
 #!/bin/bash
 # Brightspace MCP installer for Mac and Linux.
-#   curl -fsSL https://student-mcp.netlify.app/install.sh | bash
+#   curl -fsSL https://student-mcp-hub.netlify.app/install.sh | bash
 # Installs a private copy of Node.js if needed (no admin password), then runs
 # setup. Everything stays in your user folder.
 set -euo pipefail
@@ -8,7 +8,7 @@ set -euo pipefail
 case "$(uname -s)" in
   Darwin) OS=darwin; HOME_DIR="$HOME/Library/Application Support/Brightspace MCP" ;;
   Linux)  OS=linux;  HOME_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/brightspace-mcp" ;;
-  *) echo "This installer is for Mac and Linux. On Windows, use the setup file from student-mcp.netlify.app."; exit 1 ;;
+  *) echo "This installer is for Mac and Linux. On Windows, use the setup file from student-mcp-hub.netlify.app."; exit 1 ;;
 esac
 case "$(uname -m)" in
   arm64|aarch64) ARCH=arm64 ;;

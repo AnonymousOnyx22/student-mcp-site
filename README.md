@@ -1,4 +1,4 @@
-# student-mcp.netlify.app
+# student-mcp-hub.netlify.app
 
 Static site for the free, open source student MCP servers, plus the optional Pro pages.
 
@@ -21,7 +21,7 @@ Set these in Netlify environment variables, then redeploy:
 - `LICENSE_SECRET`: random string, at least 32 characters, used to sign `bmp_` keys. Don't change it after keys are issued.
 - `STRIPE_PRICE_SEMESTER` (optional): Stripe one-time Price id for the $9 CAD Semester Pass. If unset, Checkout creates a $9 CAD line item.
 - `STRIPE_PRICE_YEAR` (optional): Stripe one-time Price id for the $19 CAD Full-Year Pass. If unset, Checkout creates a $19 CAD line item.
-- `PUBLIC_URL` (optional): defaults to `https://student-mcp.netlify.app`.
+- `PUBLIC_URL` (optional): defaults to `https://student-mcp-hub.netlify.app`.
 - `STRIPE_PORTAL_CONFIG` (optional): only used for legacy subscription keys.
 
 Checkout uses `mode: "payment"`. `/api/license` returns `active` only while the payment is paid, not refunded, and `now < expiresAt`.

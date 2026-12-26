@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 
 process.env.LICENSE_SECRET = "test-secret-test-secret-test-secret-0123";
 process.env.STRIPE_SECRET_KEY = "sk_test_x";
-process.env.PUBLIC_URL = "https://student-mcp.netlify.app";
+process.env.PUBLIC_URL = "https://student-mcp-hub.netlify.app";
 delete process.env.STRIPE_PRICE_SEMESTER;
 delete process.env.STRIPE_PRICE_YEAR;
 
@@ -33,7 +33,7 @@ afterEach(() => {
 });
 
 const post = (path, body, type = "application/json") =>
-  handler(new Request(`https://student-mcp.netlify.app${path}`, {
+  handler(new Request(`https://student-mcp-hub.netlify.app${path}`, {
     method: "POST",
     headers: { "content-type": type },
     body: type === "application/json" ? JSON.stringify(body) : new URLSearchParams(body).toString(),
@@ -82,7 +82,7 @@ test("checkout creates a one-time payment session for the chosen pass", async ()
   assert.equal(body.get("metadata[plan]"), "year");
   assert.equal(body.get("line_items[0][price_data][currency]"), "cad");
   assert.equal(body.get("line_items[0][price_data][unit_amount]"), "1900");
-  assert.equal(body.get("success_url"), "https://student-mcp.netlify.app/pro/activate?session_id={CHECKOUT_SESSION_ID}");
+  assert.equal(body.get("success_url"), "https://student-mcp-hub.netlify.app/pro/activate?session_id={CHECKOUT_SESSION_ID}");
   assert.equal(body.get("subscription_data[trial_period_days]"), null);
 
   await post("/api/checkout", { plan: "semester" });
@@ -105,15 +105,15 @@ test("without Stripe, checkout sends students to the waitlist and status says wa
   delete process.env.STRIPE_SECRET_KEY;
   const res = await post("/api/checkout", { plan: "year" });
   assert.equal(res.status, 303);
-  assert.equal(res.headers.get("location"), "https://student-mcp.netlify.app/pro/?checkout=unavailable&plan=year#waitlist");
+  assert.equal(res.headers.get("location"), "https://student-mcp-hub.netlify.app/pro/?checkout=unavailable&plan=year#waitlist");
   assert.equal(stripe.calls.length, 0);
-  const status = await (await handler(new Request("https://student-mcp.netlify.app/api/pro-status"))).json();
+  const status = await (await handler(new Request("https://student-mcp-hub.netlify.app/api/pro-status"))).json();
   assert.equal(status.checkoutEnabled, false);
   assert.equal(status.mode, "waitlist");
 });
 
 test("pro-status reports checkout when Stripe is configured", async () => {
-  const status = await (await handler(new Request("https://student-mcp.netlify.app/api/pro-status"))).json();
+  const status = await (await handler(new Request("https://student-mcp-hub.netlify.app/api/pro-status"))).json();
   assert.equal(status.checkoutEnabled, true);
   assert.deepEqual(status.plans.map((p) => [p.id, p.amount, p.months]), [["semester", 900, 4], ["year", 1900, 12]]);
 });
@@ -122,13 +122,13 @@ test("activation page shows the pass key only for a paid checkout", async () => 
   const created = Math.floor(Date.now() / 1000) - 60;
   stripe.responses["GET checkout/sessions/cs_done"] = [200, paidSession("semester", created)];
   stripe.responses["GET checkout/sessions/cs_open"] = [200, { status: "open", payment_status: "unpaid" }];
-  const ok = await handler(new Request("https://student-mcp.netlify.app/pro/activate?session_id=cs_done"));
+  const ok = await handler(new Request("https://student-mcp-hub.netlify.app/pro/activate?session_id=cs_done"));
   assert.equal(ok.status, 200);
   const html = await ok.text();
   assert.ok(html.includes(licenseKeyForSession("cs_done")));
   assert.ok(html.includes("Semester Pass"));
-  assert.equal((await handler(new Request("https://student-mcp.netlify.app/pro/activate?session_id=cs_open"))).status, 402);
-  assert.equal((await handler(new Request("https://student-mcp.netlify.app/pro/activate?session_id=<script>"))).status, 400);
+  assert.equal((await handler(new Request("https://student-mcp-hub.netlify.app/pro/activate?session_id=cs_open"))).status, 402);
+  assert.equal((await handler(new Request("https://student-mcp-hub.netlify.app/pro/activate?session_id=<script>"))).status, 400);
 });
 
 test("license check is active until expiresAt, then expired", async () => {
@@ -189,13 +189,13 @@ test("manage shows a one-time pass instead of a billing portal", async () => {
 });
 
 test("only POST is accepted on the API", async () => {
-  assert.equal((await handler(new Request("https://student-mcp.netlify.app/api/license"))).status, 405);
+  assert.equal((await handler(new Request("https://student-mcp-hub.netlify.app/api/license"))).status, 405);
 });
 
 test("analytics accepts known events and ignores the rest", async () => {
-  const ok = await handler(new Request("https://student-mcp.netlify.app/api/event", { method: "POST", body: JSON.stringify({ event: "page_view", path: "/pro/?email=a@b.c" }) }));
+  const ok = await handler(new Request("https://student-mcp-hub.netlify.app/api/event", { method: "POST", body: JSON.stringify({ event: "page_view", path: "/pro/?email=a@b.c" }) }));
   assert.equal(ok.status, 204);
-  const bad = await handler(new Request("https://student-mcp.netlify.app/api/event", { method: "POST", body: "not json" }));
+  const bad = await handler(new Request("https://student-mcp-hub.netlify.app/api/event", { method: "POST", body: "not json" }));
   assert.equal(bad.status, 204);
 });
 
