@@ -1,0 +1,46 @@
+# Static landing page. No build step.
+[build]
+  publish = "."
+  command = "echo 'static site, nothing to build'"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+[[headers]]
+  for = "/*.svg"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/og.png"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
+
+[[headers]]
+  for = "/llms.txt"
+  [headers.values]
+    Content-Type = "text/plain; charset=utf-8"
+
+[[headers]]
+  for = "/demo.gif"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
+
+
+[[headers]]
+  for = "/brightspace-setup.cmd"
+  [headers.values]
+    Content-Type = "application/octet-stream"
+    Content-Disposition = "attachment; filename=\"brightspace-setup.cmd\""
+
+[[headers]]
+  for = "/install.sh"
+  [headers.values]
+    Content-Type = "text/plain; charset=utf-8"
+    Cache-Control = "public, max-age=300"
+
+# Pro lives at /pro/. Functions in netlify/functions/pro.mjs serve
+# /api/checkout, /api/license, /api/manage, /api/pro-status, /api/event and /pro/activate.

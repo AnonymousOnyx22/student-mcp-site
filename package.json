@@ -1,0 +1,12 @@
+{
+  "name": "student-mcp-site",
+  "private": true,
+  "type": "module",
+  "description": "student-mcp.netlify.app: the free student MCP hub plus optional Pro passes (Netlify Functions).",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
