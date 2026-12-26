@@ -1,0 +1,29 @@
+name: Add binary assets
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/add-binary-assets.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  assets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch images from the source repo at 00de194
+        run: |
+          set -euo pipefail
+          base="https://raw.githubusercontent.com/AnonymousOnyx22/brightspace-mcp-site/00de194a960336b699139991ee9e79a967cba00d"
+          mkdir -p social
+          for f in demo.gif logo.png og.png social/ad-1-handed-in.png social/ad-2-alerts.png social/ad-3-ask.png; do
+            curl -fsSL "$base/$f" -o "$f"
+          done
+          git hash-object demo.gif logo.png og.png social/*.png
+      - name: Commit images
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add demo.gif logo.png og.png social
+          git diff --cached --quiet || git commit -m "Add image assets from brightspace-mcp-site@00de194"
+          git push origin HEAD:main
