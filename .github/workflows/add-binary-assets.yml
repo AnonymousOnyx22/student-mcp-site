@@ -14,10 +14,10 @@ jobs:
       - name: Fetch images from the source repo at 00de194
         run: |
           set -euo pipefail
-          base="https://raw.githubusercontent.com/AnonymousOnyx22/brightspace-mcp-site/00de194a960336b699139991ee9e79a967cba00d"
+          base="https://student-mcp.netlify.app"  # same images, deployed from brightspace-mcp-site@00de194
           mkdir -p social
           for f in demo.gif logo.png og.png social/ad-1-handed-in.png social/ad-2-alerts.png social/ad-3-ask.png; do
-            curl -fsSL "$base/$f" -o "$f"
+            curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 "$base/$f" -o "$f"
           done
           git hash-object demo.gif logo.png og.png social/*.png
       - name: Commit images
