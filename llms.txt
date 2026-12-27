@@ -1,78 +1,45 @@
-# Brightspace D2L MCP Server
+# Student MCP
 
-> Free and open source MCP server that gives AI assistants and agents read access to D2L Brightspace. It returns due dates with real submission status, grades, assignments, rubrics, course content, announcements, discussions and class lists. It works at any school that uses D2L Brightspace, including schools with Microsoft, Duo, Okta or Shibboleth sign-in. It is read only and never stores a password.
+> Student MCP is a free, open source hub of 14 MCP servers for students, at https://student-mcp-hub.netlify.app/. Four connect a school platform (Brightspace, Canvas, Moodle or Google Classroom) to AI apps like Claude, ChatGPT, Cursor and Copilot. The other ten are study tools such as a GPA calculator, citations, a study planner and a paper finder. The tools are read-only, run on the student's own computer, and need no account.
 
-## Install
+## Set up
 
-Requirements are Node.js 20 or newer and Google Chrome or Microsoft Edge.
+Requirements are Node.js 20 or newer. Setup for Brightspace and Canvas opens a normal browser window so the student can sign in the way they always do, including Microsoft, Duo, Okta and Shibboleth.
 
-Run this command in a terminal. It opens a browser window so the user can sign in, so do not run it silently in the background.
+- Brightspace: npx -y brightspace-d2l-mcp setup
+- Canvas: npx -y canvas-lms-student-mcp setup
+- Moodle: npx -y moodle-student-mcp
+- Google Classroom: npx -y google-classroom-student-mcp setup
 
-npx -y brightspace-d2l-mcp setup
+Brightspace downloads: Windows setup file https://student-mcp-hub.netlify.app/brightspace-setup.cmd, or on Mac and Linux run curl -fsSL https://student-mcp-hub.netlify.app/install.sh | bash
 
-Setup asks for the school, opens a normal browser window where the user signs in the way they always do, and connects every supported AI app it finds. Afterwards restart the AI app.
+Setup steps for each platform are on the home page: https://student-mcp-hub.netlify.app/#setup
 
-For any other app run npx -y brightspace-d2l-mcp config to print the MCP config JSON, or launch the server over stdio with npx -y brightspace-d2l-mcp. For ChatGPT and hosted agents run npx -y brightspace-d2l-mcp serve --http.
+## School platforms
 
-## Tools
+- Brightspace MCP: D2L Brightspace. Due dates with real submission status, grades, target grade and course files. Source https://github.com/AnonymousOnyx22/brightspace-d2l-mcp, npm https://www.npmjs.com/package/brightspace-d2l-mcp
+- Canvas MCP: due dates, missing work, grades and announcements, with browser sign-in.
+- Moodle MCP: due dates, overdue work, grades and announcements.
+- Google Classroom MCP: to-do, due dates, missing work and grades.
 
-17 MCP tools. None of them change anything in Brightspace.
+## Study tools
 
-- get_todo gives a prioritized to-do list across every course with what is due soon, overdue, not open yet and already done
-- get_upcoming_due_dates gives upcoming deadlines with the real submission status of each assignment
-- get_my_courses lists enrolled courses with names, codes and ids
-- get_my_grades gives the grade breakdown per course with points, percentages and instructor comments
-- get_assignments lists assignments and quizzes with due dates, status and rubrics
-- get_assignment_files reads the instructions, handouts and rubric files attached to an assignment
-- get_course_content lists course modules, lecture slides, files and links
-- get_syllabus returns the course syllabus and overview
-- get_announcements returns recent announcements from instructors
-- get_discussions returns discussion forums, topics and posts
-- get_roster lists instructors and TAs with contact info and optionally the full class list
-- get_classlist_emails returns email addresses for everyone in a course
-- download_file saves a course file or submission to a folder the user chooses
-- get_grade_outlook gives the current standing in a course, best and worst possible final grade, and what is needed on the remaining work to reach a target grade
-- export_due_dates_calendar builds an .ics calendar file of unfinished deadlines for Google Calendar, Apple Calendar and Outlook
-- get_calendar_events returns exams, tests, labs, classes and other events from the course calendars
-- get_whats_new gives a catch-up across all courses with new announcements, newly marked work, unread discussions and quizzes not tried yet
+GPA Calculator, Citations, Study Planner, Paper Finder, Syllabus Calendar, BibTeX Reference Manager, Open Textbook Finder, STEM Calc, Essay Stats and Job Tracker. All 14 are listed at https://student-mcp-hub.netlify.app/more-mcps/
 
-The server also offers MCP prompts: what_should_i_do_now, plan_my_week, weekly_digest, grade_target, exam_prep, summarize_assignment, put_deadlines_in_my_calendar, catch_me_up and when_are_my_exams.
+## Pro (optional)
 
-Submission status values are submitted, graded, not_submitted, draft, not_open_yet, closed, past_due and unknown. Items that are submitted or graded are done and should never be suggested as a to-do. Quizzes can show unknown because Brightspace does not show students their quiz attempts, so ask the user.
+All 14 local MCP servers are free. Pro is an optional one-time pass that adds automated deadline notifications by Discord DM, ntfy or email, plus a live webcal calendar feed for Apple, Google and Outlook.
 
-## Other commands
+- Semester Pass: $4 CAD, one-time, 4 months (about a cup of coffee)
+- Full-Year Pass: $9 CAD, one-time, 12 months (best value)
 
-- npx -y brightspace-d2l-mcp login signs in again
-- npx -y brightspace-d2l-mcp status shows the school, sign-in state and connected apps
-- npx -y brightspace-d2l-mcp doctor checks Node, the school, sign-in and connected apps and says how to fix problems. Run this first when something is not working
-- npx -y brightspace-d2l-mcp logout deletes the saved session
-- npx -y brightspace-d2l-mcp uninstall removes it from all AI apps and deletes all local data
+Details: https://student-mcp-hub.netlify.app/pro/
 
-## Privacy
+## Pages
 
-The password is never seen or stored because the user types it into the school's own sign-in page in a real browser. The server is read only and cannot submit, post or change anything. Everything runs locally and talks only to the school's Brightspace with no server in between and no analytics. The session is saved in the .brightspace-d2l-mcp folder in the user home directory.
-
-## Troubleshooting
-
-- If no supported browser is found, install Google Chrome or use Microsoft Edge, or run npx playwright install chromium
-- If the school address is not accepted, copy the address from the browser address bar while signed in to Brightspace
-- If it keeps asking to sign in, run npx -y brightspace-d2l-mcp status and then npx -y brightspace-d2l-mcp login
-- To hide old courses add course ids to excludeCourses in config.json in the .brightspace-d2l-mcp folder
-
-## Links
-
-- Source code https://github.com/AnonymousOnyx22/brightspace-d2l-mcp
-- npm package https://www.npmjs.com/package/brightspace-d2l-mcp
-- More free student MCP servers https://student-mcp-hub.netlify.app/more-mcps/
-- Mac and Linux installer https://student-mcp-hub.netlify.app/install.sh
-
-## Guides
-
-- [What is Brightspace MCP](https://student-mcp-hub.netlify.app/brightspace-mcp/)
-- [Connect Brightspace to Claude](https://student-mcp-hub.netlify.app/claude/)
-- [Use Brightspace with ChatGPT](https://student-mcp-hub.netlify.app/chatgpt/)
-- [Brightspace MCP servers compared](https://student-mcp-hub.netlify.app/compare/)
-- [More free student MCP servers](https://student-mcp-hub.netlify.app/more-mcps/)
+- [Home and setup](https://student-mcp-hub.netlify.app/)
+- [All 14 tools](https://student-mcp-hub.netlify.app/more-mcps/)
+- [Pro](https://student-mcp-hub.netlify.app/pro/)
+- [Contact](https://student-mcp-hub.netlify.app/contact/)
 - [Privacy policy](https://student-mcp-hub.netlify.app/privacy/)
 - [Terms of use](https://student-mcp-hub.netlify.app/terms/)
-- Finish setup on a laptop https://student-mcp-hub.netlify.app/start/

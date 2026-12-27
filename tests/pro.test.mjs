@@ -81,24 +81,40 @@ test("checkout creates a one-time payment session for the chosen pass", async ()
   assert.equal(body.get("mode"), "payment");
   assert.equal(body.get("metadata[plan]"), "year");
   assert.equal(body.get("line_items[0][price_data][currency]"), "cad");
-  assert.equal(body.get("line_items[0][price_data][unit_amount]"), "1900");
+  assert.equal(body.get("line_items[0][price_data][unit_amount]"), "900");
   assert.equal(body.get("success_url"), "https://student-mcp-hub.netlify.app/pro/activate?session_id={CHECKOUT_SESSION_ID}");
   assert.equal(body.get("subscription_data[trial_period_days]"), null);
 
   await post("/api/checkout", { plan: "semester" });
   const sem = new URLSearchParams(stripe.calls[1].body);
-  assert.equal(sem.get("line_items[0][price_data][unit_amount]"), "900");
+  assert.equal(sem.get("line_items[0][price_data][unit_amount]"), "400");
   assert.equal(sem.get("mode"), "payment");
 });
 
-test("checkout uses configured Stripe price ids when present", async () => {
+test("checkout uses a configured Stripe price id only while it charges the current price", async () => {
   process.env.STRIPE_PRICE_SEMESTER = "price_sem";
   stripe.responses["POST checkout/sessions"] = [200, { url: "https://checkout.stripe.com/c/pay/cs_2" }];
+  stripe.responses["GET prices/price_sem"] = [200, { id: "price_sem", unit_amount: 400, currency: "cad", active: true }];
   await post("/api/checkout", {});
-  delete process.env.STRIPE_PRICE_SEMESTER;
-  const body = new URLSearchParams(stripe.calls[0].body);
+  let body = new URLSearchParams(stripe.calls.at(-1).body);
   assert.equal(body.get("line_items[0][price]"), "price_sem");
   assert.equal(body.get("metadata[plan]"), "semester");
+
+  // A Price left over from the old $9 CAD Semester Pass is ignored.
+  stripe.responses["GET prices/price_sem"] = [200, { id: "price_sem", unit_amount: 900, currency: "cad", active: true }];
+  await post("/api/checkout", {});
+  delete process.env.STRIPE_PRICE_SEMESTER;
+  body = new URLSearchParams(stripe.calls.at(-1).body);
+  assert.equal(body.get("line_items[0][price]"), null);
+  assert.equal(body.get("line_items[0][price_data][unit_amount]"), "400");
+  assert.equal(body.get("line_items[0][price_data][currency]"), "cad");
+});
+
+test("plan amounts are $4 CAD semester and $9 CAD full year", () => {
+  assert.equal(PLANS.semester.amount, 400);
+  assert.equal(PLANS.year.amount, 900);
+  assert.equal(PLANS.semester.currency, "cad");
+  assert.equal(PLANS.year.currency, "cad");
 });
 
 test("without Stripe, checkout sends students to the waitlist and status says waitlist", async () => {
@@ -115,7 +131,7 @@ test("without Stripe, checkout sends students to the waitlist and status says wa
 test("pro-status reports checkout when Stripe is configured", async () => {
   const status = await (await handler(new Request("https://student-mcp-hub.netlify.app/api/pro-status"))).json();
   assert.equal(status.checkoutEnabled, true);
-  assert.deepEqual(status.plans.map((p) => [p.id, p.amount, p.months]), [["semester", 900, 4], ["year", 1900, 12]]);
+  assert.deepEqual(status.plans.map((p) => [p.id, p.amount, p.months, p.currency]), [["semester", 400, 4, "CAD"], ["year", 900, 12, "CAD"]]);
 });
 
 test("activation page shows the pass key only for a paid checkout", async () => {
@@ -127,6 +143,10 @@ test("activation page shows the pass key only for a paid checkout", async () => 
   const html = await ok.text();
   assert.ok(html.includes(licenseKeyForSession("cs_done")));
   assert.ok(html.includes("Semester Pass"));
+  assert.match(html, /<body class="hub">/);
+  assert.match(html, /href="\/hub\.css"/);
+  assert.match(html, /<header class="nav">/);
+  assert.doesNotMatch(html, /styles\.css|Brightspace D2L MCP Server/);
   assert.equal((await handler(new Request("https://student-mcp-hub.netlify.app/pro/activate?session_id=cs_open"))).status, 402);
   assert.equal((await handler(new Request("https://student-mcp-hub.netlify.app/pro/activate?session_id=<script>"))).status, 400);
 });
@@ -206,9 +226,9 @@ test("site copy, redirects and waitlist form", () => {
   const pro = readFileSync(new URL("../pro/index.html", import.meta.url), "utf8");
   assert.match(pro, /name="pro-waitlist"/);
   assert.match(pro, /data-netlify="true"/);
+  assert.match(pro, /\$4 CAD/);
   assert.match(pro, /\$9 CAD/);
-  assert.match(pro, /\$19 CAD/);
-  assert.doesNotMatch(pro, /\$4 CAD/);
+  assert.doesNotMatch(pro, /\$19 CAD/);
   assert.match(pro, /Discord DM, ntfy or email/);
   const more = readFileSync(new URL("../more-mcps/index.html", import.meta.url), "utf8");
   assert.equal((more.match(/class="card"/g) || []).length, 14);
@@ -233,16 +253,83 @@ test("home page leads as the unified Student MCP hub", () => {
   for (const pkg of ["gpa-calculator-mcp", "student-citations-mcp", "study-planner-mcp", "paper-finder-student-mcp", "syllabus-calendar-mcp", "bibtex-reference-manager-mcp", "open-textbook-finder-mcp", "stem-calc-student-mcp", "essay-stats-mcp", "job-tracker-student-mcp"]) {
     assert.ok(home.includes(pkg), pkg);
   }
+  assert.match(home, /\$4 CAD/);
   assert.match(home, /\$9 CAD/);
-  assert.match(home, /\$19 CAD/);
-  assert.match(home, /href="\/brightspace-mcp\/"/);
-  assert.match(home, /href="\/schools\/"/);
+  assert.doesNotMatch(home, /\$19 CAD/);
+  assert.match(home, /href="\/brightspace-setup\.cmd"/);
+  assert.match(home, /install\.sh/);
   const js = readFileSync(new URL("../site.js", import.meta.url), "utf8");
   assert.match(js, /data-lms-picker/);
 });
 
-test("Brightspace deep-dive and school pages still exist", () => {
-  for (const f of ["../brightspace-mcp/index.html", "../schools/index.html", "../schools/waterloo/index.html"]) {
-    assert.ok(readFileSync(new URL(f, import.meta.url), "utf8").includes("Brightspace"), f);
+const KEPT_PAGES = ["index.html", "more-mcps/index.html", "pro/index.html", "pro/thanks/index.html", "contact/index.html", "contact/sent/index.html", "privacy/index.html", "terms/index.html", "404.html"];
+const REMOVED = ["brightspace-mcp", "schools", "claude", "chatgpt", "compare", "install", "start"];
+const root = new URL("../", import.meta.url);
+
+test("old Brightspace-only pages and unused assets are gone", async () => {
+  const { existsSync } = await import("node:fs");
+  for (const d of [...REMOVED, "styles.css", "demo.gif", "social", "how-it-works.svg", "setup.svg"]) {
+    assert.equal(existsSync(new URL(d, root)), false, `${d} should be deleted`);
+  }
+  for (const f of ["brightspace-setup.cmd", "install.sh"]) assert.ok(existsSync(new URL(f, root)), f);
+});
+
+test("every kept page uses the paper-and-ink design, shared navbar and footer", () => {
+  for (const f of KEPT_PAGES) {
+    const html = readFileSync(new URL(f, root), "utf8");
+    assert.match(html, /<body class="hub">/, f);
+    assert.match(html, /href="\/hub\.css"/, f);
+    assert.match(html, /src="\/hub-motion\.js"/, f);
+    assert.doesNotMatch(html, /styles\.css/, f);
+    assert.match(html, /<header class="nav">[\s\S]*Set up[\s\S]*All 14 tools[\s\S]*By the numbers[\s\S]*Pro[\s\S]*Get started free[\s\S]*<\/header>/, f);
+    for (const link of ["/", "/more-mcps/", "/pro/", "/contact/", "/privacy/", "/terms/", "https://github.com/AnonymousOnyx22/student-mcp-site"]) {
+      assert.ok(html.includes(`<a href="${link}">`), `${f} footer link ${link}`);
+    }
+  }
+  const contact = readFileSync(new URL("contact/index.html", root), "utf8");
+  assert.match(contact, /name="contact"/);
+  assert.match(contact, /data-netlify="true"/);
+  assert.match(contact, /action="\/contact\/sent\/"/);
+});
+
+test("no dead internal links, removed pages, old prices or stale branding anywhere", async () => {
+  const { readdirSync, statSync, existsSync } = await import("node:fs");
+  const files = [];
+  const walk = (dir) => {
+    for (const name of readdirSync(dir)) {
+      if ([".git", "node_modules", ".netlify"].includes(name)) continue;
+      const isDir = statSync(new URL(name, dir)).isDirectory();
+      const full = new URL(name + (isDir ? "/" : ""), dir);
+      if (isDir) walk(full);
+      else if (/\.(html|txt|xml|js|mjs|toml|md|cmd|sh)$/.test(name)) files.push(full);
+    }
+  };
+  walk(root);
+  const removedRe = new RegExp(`(^|["'(\\s])/(${REMOVED.join("|")})(/|["'#?\\s)]|$)`);
+  for (const file of files) {
+    const text = readFileSync(file, "utf8");
+    const label = file.pathname.slice(root.pathname.length);
+    if (!label.startsWith("tests/")) {
+      assert.doesNotMatch(text, /brightspacemcp\.com/i, label);
+      assert.doesNotMatch(text, /Brightspace D2L MCP Server/, label);
+      assert.doesNotMatch(text, /24\/7|phone alerts/i, label);
+      assert.doesNotMatch(text, /\$19 CAD/, label);
+    }
+    if (!label.startsWith("tests/")) assert.doesNotMatch(text, removedRe, `${label} links to a removed page`);
+    if (!label.endsWith(".html") && !label.endsWith("pro.mjs")) continue;
+    for (const m of text.matchAll(/(?:href|src|action)="(\/[^"#?]*)/g)) {
+      const target = m[1];
+      if (target.startsWith("/api/") || target === "/pro/activate") continue;
+      const rel = target.replace(/^\//, "") + (target.endsWith("/") ? "index.html" : "");
+      assert.ok(existsSync(new URL(rel, root)), `${label} -> ${target} is missing`);
+    }
+  }
+  for (const f of ["sitemap.xml", "llms.txt"]) {
+    const text = readFileSync(new URL(f, root), "utf8");
+    for (const m of text.matchAll(/https:\/\/student-mcp-hub\.netlify\.app(\/[^\s)<]*)/g)) {
+      const target = m[1].replace(/[,.;:]+$/, "").split("#")[0];
+      const rel = target.replace(/^\//, "") + (target.endsWith("/") ? "index.html" : "");
+      assert.ok(existsSync(new URL(rel, root)), `${f} -> ${target} is missing`);
+    }
   }
 });

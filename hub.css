@@ -367,3 +367,16 @@ body.hub {
   .hm-enter, .hub h1.hm-enter { opacity: 1 !important; transform: none !important; clip-path: none !important; }
   .hub .hm-bars i { transform: none; }
 }
+
+/* Secondary pages: contact, privacy, terms, thanks, 404 and the Pro activation pages. */
+.hub .legal { max-width: 760px; padding-top: 40px; }
+.hub .legal h2 { font-size: clamp(24px, 2.6vw, 30px); margin: 40px 0 12px; }
+.hub .legal h2:first-child { margin-top: 0; }
+.hub .legal p, .hub .legal li { color: var(--ink-2); font-size: 16px; line-height: 1.7; }
+.hub .legal p + p { margin-top: 12px; }
+.hub .legal ul { padding-left: 22px; margin: 8px 0 0; }
+.hub .legal li + li { margin-top: 6px; }
+.hub main > .wrap > section:first-of-type { border-top: 0; }
+.hub .page-hero .cta-row { margin-top: 8px; }
+.hub .page-hero .cmd { margin: 8px 0 20px; }
+.hub .page-hero form.waitlist { margin-top: 8px; }

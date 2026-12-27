@@ -17,8 +17,8 @@ export function env(name, fallback = "") {
 const publicUrl = () => env("PUBLIC_URL", "https://student-mcp-hub.netlify.app").replace(/\/$/, "");
 
 export const PLANS = {
-  semester: { id: "semester", name: "Semester Pass", months: 4, amount: 900, currency: "cad", priceEnv: "STRIPE_PRICE_SEMESTER" },
-  year: { id: "year", name: "Full-Year Pass", months: 12, amount: 1900, currency: "cad", priceEnv: "STRIPE_PRICE_YEAR" },
+  semester: { id: "semester", name: "Semester Pass", months: 4, amount: 400, currency: "cad", priceEnv: "STRIPE_PRICE_SEMESTER" },
+  year: { id: "year", name: "Full-Year Pass", months: 12, amount: 900, currency: "cad", priceEnv: "STRIPE_PRICE_YEAR" },
 };
 
 /** Checkout is live only when both the Stripe key and a strong license secret exist. */
@@ -95,7 +95,10 @@ export function addMonths(unixSeconds, months) {
 export function planFromSession(session) {
   const meta = session?.metadata?.plan;
   if (meta && PLANS[meta]) return PLANS[meta];
-  if (session?.amount_total === PLANS.year.amount) return PLANS.year;
+  // Older passes sold before the price drop have no plan metadata only in rare cases.
+  // 1900 was the old Full-Year price; 900 was the old Semester price (now the Full-Year price),
+  // so without metadata an amount of 900 is treated as the older Semester Pass.
+  if (session?.amount_total === 1900) return PLANS.year;
   return PLANS.semester;
 }
 
@@ -142,6 +145,9 @@ const json = (body, status = 200) =>
 
 const redirect = (url, status = 303) => new Response(null, { status, headers: { location: url, ...HEADERS } });
 
+const ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111315'/%3E%3Ctext x='32' y='46' font-family='Georgia,serif' font-size='42' fill='%23f8f7f4' text-anchor='middle'%3ES%3C/text%3E%3Ccircle cx='50' cy='50' r='5' fill='%2360a5fa'/%3E%3C/svg%3E";
+
+// Same paper-and-ink shell, sticky navbar and footer as the static pages.
 function page(title, body, status = 200) {
   return new Response(`<!doctype html>
 <html lang="en">
@@ -149,28 +155,42 @@ function page(title, body, status = 200) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>${esc(title)}</title>
-<link rel="stylesheet" href="/styles.css">
+<meta name="theme-color" content="#f8f7f4">
+<title>${esc(title)} | Student MCP</title>
+<link rel="icon" href="${ICON}">
+<link rel="stylesheet" href="/hub.css">
 <script>document.documentElement.classList.add("js")</script>
 </head>
-<body>
-<div class="wrap page">
-  <header class="top">
-    <a class="brand" href="/"><span class="brand-mark"><svg width="18" height="18" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 33l11 11 25-27" stroke="#ff6a3d" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Student MCP</a>
-    <nav><a href="/more-mcps/">All tools</a><a class="gh" href="/pro/">Pro</a></nav>
-  </header>
-  <main>
+<body class="hub">
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="/"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Student MCP</a>
+    <nav aria-label="Main"><a href="/#setup">Set up</a><a href="/more-mcps/">All 14 tools</a><a href="/#metrics">By the numbers</a><a href="/pro/" aria-current="page">Pro</a><a class="cta" href="/#setup">Get started free</a></nav>
+  </div>
+</header>
+<main>
+<div class="wrap">
+  <p class="crumbs"><a href="/">Home</a> / <a href="/pro/">Pro</a></p>
+  <div class="page-hero">
 ${body}
-  </main>
-  <footer><p>Brightspace D2L MCP Server. Not affiliated with D2L. · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/contact/">Contact</a></p></footer>
+  </div>
 </div>
+</main>
+<footer>
+  <div class="wrap">
+    <p><strong>Student MCP</strong>, built by AnonymousOnyx22, a student developer. Not affiliated with D2L, Instructure, Moodle or Google.
+    · <a href="/">Home</a> · <a href="/more-mcps/">All 14 tools</a> · <a href="/pro/">Pro</a> · <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="https://github.com/AnonymousOnyx22/student-mcp-site">GitHub</a></p>
+  </div>
+</footer>
 <script src="/site.js" defer></script>
+<script src="/hub-motion.js" defer></script>
+<script src="/analytics.js" defer></script>
 </body>
 </html>`, { status, headers: { "content-type": "text/html; charset=utf-8", ...HEADERS } });
 }
 
 const problem = (title, message, status = 400) =>
-  page(title, `<div class="hero"><h1>${esc(title)}</h1><p class="lede">${message}</p><a class="btn" href="/pro/">Back to Pro</a></div>`, status);
+  page(title, `<span class="kicker">Pro</span><h1>${esc(title)}</h1><p class="lede">${message}</p><div class="cta-row"><a class="btn" href="/pro/">Back to Pro</a></div>`, status);
 
 async function readBody(req) {
   const type = req.headers.get("content-type") || "";
@@ -218,13 +238,31 @@ export async function proStatus() {
   });
 }
 
+/**
+ * Use a configured Stripe Price id only if it still charges the current plan price.
+ * A Price left over from an earlier price is ignored, so checkout always charges
+ * the amount shown on the site.
+ */
+async function configuredPriceMatches(plan) {
+  const priceId = env(plan.priceEnv);
+  if (!priceId) return false;
+  try {
+    const price = await stripeCall("GET", `prices/${encodeURIComponent(priceId)}`);
+    const matches = price.unit_amount === plan.amount && price.currency === plan.currency && !price.recurring && price.active !== false;
+    if (!matches) console.log(JSON.stringify({ checkout: "configured price ignored", plan: plan.id, priceId, unit_amount: price.unit_amount, currency: price.currency }));
+    return matches;
+  } catch (error) {
+    console.log(JSON.stringify({ checkout: "configured price lookup failed", plan: plan.id, priceId, error: error.message }));
+    return false;
+  }
+}
+
 export async function checkout(req) {
   const body = await readBody(req);
   const plan = PLANS[String(body.plan ?? "semester")] ?? PLANS.semester;
   if (!checkoutEnabled()) return redirect(`${publicUrl()}/pro/?checkout=unavailable&plan=${plan.id}#waitlist`);
-  const priceId = env(plan.priceEnv);
-  const lineItem = priceId
-    ? { price: priceId, quantity: 1 }
+  const lineItem = (await configuredPriceMatches(plan))
+    ? { price: env(plan.priceEnv), quantity: 1 }
     : {
         quantity: 1,
         price_data: {
@@ -272,14 +310,12 @@ export async function activatePage(req) {
   const plan = planFromSession(session);
   const expiresAt = addMonths(session.created ?? Math.floor(Date.now() / 1000), plan.months);
   return page("Your Pro pass", `
-    <div class="hero">
-      <p class="eyebrow">${esc(plan.name)} · active until ${esc(fmtDate(expiresAt))}</p>
-      <h1>You're in. Here's your Pro key.</h1>
+    <span class="kicker">${esc(plan.name)} · active until ${esc(fmtDate(expiresAt))}</span>
+      <h1>You're in. Here's your <em>Pro key.</em></h1>
       <p class="lede">This was a one-time payment. Nothing renews and there is nothing to cancel.</p>
       <div class="cmd big"><span class="p">key</span><span>${esc(key)}</span><button class="copy" type="button" data-copy="${esc(key)}"><span>Copy</span></button></div>
       <p class="note">Save this key. You'll use it to turn on Pro alerts and your live calendar feed. The free local MCP servers keep working without any key.</p>
-      <div class="cta-row"><a class="btn primary" href="/more-mcps/">Back to the free tools</a><a class="btn" href="/contact/">Need help?</a></div>
-    </div>`);
+      <div class="cta-row"><a class="btn primary" href="/more-mcps/">Back to the free tools</a><a class="btn" href="/contact/">Need help?</a></div>`);
 }
 
 // Kept for links from the old subscription launch. Only hands out a key after a paid checkout.
@@ -322,12 +358,11 @@ export async function manage(req) {
     if (parsed.kind === "pass") {
       const s = await passStatus(parsed.sessionId);
       return page("Your Pro pass", `
-        <div class="hero">
+        <span class="kicker">Your pass</span>
           <h1>${esc(s.planName)}</h1>
           <p class="lede">Status: <b>${esc(s.status)}</b>. ${s.active ? "Active until" : "Ended"} ${esc(fmtDate(s.expiresAt))}.</p>
           <p class="note">Passes are one-time payments, so there is no subscription to cancel. For a refund question, use the <a href="/contact/">contact form</a>.</p>
-          <a class="btn" href="/pro/">Back to Pro</a>
-        </div>`);
+          <div class="cta-row"><a class="btn" href="/pro/">Back to Pro</a></div>`);
     }
     const sub = await stripeCall("GET", `subscriptions/${parsed.subscriptionId}`);
     const portal = await stripeCall("POST", "billing_portal/sessions", {

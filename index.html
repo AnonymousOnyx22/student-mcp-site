@@ -83,7 +83,7 @@
     {"@type": "Question", "name": "Is my password saved?", "acceptedAnswer": {"@type": "Answer", "text": "No. With browser sign-in you type your password into your school's own sign-in page. Only the session is kept, on your own computer."}},
     {"@type": "Question", "name": "Can it submit work or change anything at my school?", "acceptedAnswer": {"@type": "Answer", "text": "No. The school tools are read-only."}},
     {"@type": "Question", "name": "Which AI apps does it work with?", "acceptedAnswer": {"@type": "Answer", "text": "Claude Desktop, Claude Code, ChatGPT, Cursor, VS Code with GitHub Copilot, Windsurf, Codex, Gemini CLI, Cline, Zed, LM Studio and any other app that supports MCP."}},
-    {"@type": "Question", "name": "Does it cost anything?", "acceptedAnswer": {"@type": "Answer", "text": "All 14 local MCP servers are free and open source, with no account and no subscription. Optional Pro passes add deadline notifications and a live calendar feed: $9 CAD for a semester or $19 CAD for a year, one-time."}}
+    {"@type": "Question", "name": "Does it cost anything?", "acceptedAnswer": {"@type": "Answer", "text": "All 14 local MCP servers are free and open source, with no account and no subscription. Optional Pro passes add deadline notifications and a live calendar feed: $4 CAD for a semester or $9 CAD for a year, one-time."}}
   ]
 }
 </script>
@@ -145,7 +145,7 @@
           <h3>Brightspace <span class="pill ok">Browser SSO</span></h3>
           <ol class="mini"><li>Run the command below in a terminal.</li><li>It asks for your school, then opens a normal browser window where you sign in the way you always do, including Microsoft, Duo, Okta and Shibboleth.</li><li>It connects Claude, Cursor and the other AI apps it finds. Restart your AI app and ask "What's due this week?"</li></ol>
           <div class="cmd big"><span><span class="p">$</span>npx -y brightspace-d2l-mcp setup</span><button class="copy" type="button" data-copy="npx -y brightspace-d2l-mcp setup"><span>Copy</span></button></div>
-          <p class="note">Prefer a download? <a href="/brightspace-setup.cmd" download>Windows setup file</a>, or on Mac and Linux: <code>curl -fsSL https://student-mcp-hub.netlify.app/install.sh | bash</code>. Full guide: <a href="/brightspace-mcp/">What is Brightspace MCP?</a> · <a href="/schools/">school pages</a> · <a href="/claude/">Claude</a> · <a href="/chatgpt/">ChatGPT</a>.</p>
+          <p class="note">Prefer a download? <a href="/brightspace-setup.cmd" download>Windows setup file</a>, or on Mac and Linux: <code>curl -fsSL https://student-mcp-hub.netlify.app/install.sh | bash</code>.</p>
         </div>
         <div class="panel" data-lms-panel="canvas" hidden>
           <h3>Canvas <span class="pill new">NEW · zero-token browser login</span></h3>
@@ -184,7 +184,7 @@
     <div class="filters" data-filters="#tools" role="group" aria-label="Filter tools"><button type="button" data-filter="all" aria-pressed="true">All 14</button><button type="button" data-filter="lms" aria-pressed="false">School platforms</button><button type="button" data-filter="study" aria-pressed="false">Study tools</button></div>
     <p class="group-label">4 school platforms</p>
     <div class="grid">
-      <div class="card"><span class="tag lms">School platform</span><h3>Brightspace MCP</h3><p>D2L Brightspace. Due dates with real submission status, grades, target grade and course files. Browser sign-in.</p><div class="cmd"><span><span class="p">$</span>npx -y brightspace-d2l-mcp</span><button class="copy" type="button" data-copy="npx -y brightspace-d2l-mcp"><span>Copy</span></button></div><div class="links"><a class="btn small" href="#setup" data-lms-jump="brightspace">Set up</a><a class="btn small" href="https://github.com/AnonymousOnyx22/brightspace-d2l-mcp">GitHub</a><a class="btn small" href="https://www.npmjs.com/package/brightspace-d2l-mcp">npm</a><a class="btn small" href="/brightspace-mcp/">Guide</a></div></div><div class="card"><span class="tag lms">School platform</span><h3>Canvas MCP</h3><p>Canvas LMS. Due dates, missing work, grades and announcements. NEW browser sign-in, no API token.</p><div class="cmd"><span><span class="p">$</span>npx -y canvas-lms-student-mcp</span><button class="copy" type="button" data-copy="npx -y canvas-lms-student-mcp"><span>Copy</span></button></div><div class="links"><a class="btn small" href="#setup" data-lms-jump="canvas">Set up</a><a class="btn small" href="https://github.com/AnonymousOnyx22/canvas-lms-student-mcp">GitHub</a><a class="btn small" href="https://www.npmjs.com/package/canvas-lms-student-mcp">npm</a></div></div><div class="card"><span class="tag lms">School platform</span><h3>Moodle MCP</h3><p>Moodle. Due dates, overdue work, grades and announcements. Uses your Moodle key.</p><div class="cmd"><span><span class="p">$</span>npx -y moodle-student-mcp</span><button class="copy" type="button" data-copy="npx -y moodle-student-mcp"><span>Copy</span></button></div><div class="links"><a class="btn small" href="#setup" data-lms-jump="moodle">Set up</a><a class="btn small" href="https://github.com/AnonymousOnyx22/moodle-student-mcp">GitHub</a><a class="btn small" href="https://www.npmjs.com/package/moodle-student-mcp">npm</a></div></div><div class="card"><span class="tag lms">School platform</span><h3>Google Classroom MCP</h3><p>Google Classroom. To-do, due dates, missing work and grades. Google sign-in.</p><div class="cmd"><span><span class="p">$</span>npx -y google-classroom-student-mcp</span><button class="copy" type="button" data-copy="npx -y google-classroom-student-mcp"><span>Copy</span></button></div><div class="links"><a class="btn small" href="#setup" data-lms-jump="classroom">Set up</a><a class="btn small" href="https://github.com/AnonymousOnyx22/google-classroom-student-mcp">GitHub</a><a class="btn small" href="https://www.npmjs.com/package/google-classroom-student-mcp">npm</a></div></div>
+      <div class="card"><span class="tag lms">School platform</span><h3>Brightspace MCP</h3><p>D2L Brightspace. Due dates with real submission status, grades, target grade and course files. Browser sign-in.</p><div class="cmd"><span><span class="p">$</span>npx -y brightspace-d2l-mcp</span><button class="copy" type="button" data-copy="npx -y brightspace-d2l-mcp"><span>Copy</span></button></div><div class="links"><a class="btn small" href="#setup" data-lms-jump="brightspace">Set up</a><a class="btn small" href="https://github.com/AnonymousOnyx22/brightspace-d2l-mcp">GitHub</a><a class="btn small" href="https://www.npmjs.com/package/brightspace-d2l-mcp">npm</a></div></div><div class="card"><span class="tag lms">School platform</span><h3>Canvas MCP</h3><p>Canvas LMS. Due dates, missing work, grades and announcements. NEW browser sign-in, no API token.</p><div class="cmd"><span><span class="p">$</span>npx -y canvas-lms-student-mcp</span><button class="copy" type="button" data-copy="npx -y canvas-lms-student-mcp"><span>Copy</span></button></div><div class="links"><a class="btn small" href="#setup" data-lms-jump="canvas">Set up</a><a class="btn small" href="https://github.com/AnonymousOnyx22/canvas-lms-student-mcp">GitHub</a><a class="btn small" href="https://www.npmjs.com/package/canvas-lms-student-mcp">npm</a></div></div><div class="card"><span class="tag lms">School platform</span><h3>Moodle MCP</h3><p>Moodle. Due dates, overdue work, grades and announcements. Uses your Moodle key.</p><div class="cmd"><span><span class="p">$</span>npx -y moodle-student-mcp</span><button class="copy" type="button" data-copy="npx -y moodle-student-mcp"><span>Copy</span></button></div><div class="links"><a class="btn small" href="#setup" data-lms-jump="moodle">Set up</a><a class="btn small" href="https://github.com/AnonymousOnyx22/moodle-student-mcp">GitHub</a><a class="btn small" href="https://www.npmjs.com/package/moodle-student-mcp">npm</a></div></div><div class="card"><span class="tag lms">School platform</span><h3>Google Classroom MCP</h3><p>Google Classroom. To-do, due dates, missing work and grades. Google sign-in.</p><div class="cmd"><span><span class="p">$</span>npx -y google-classroom-student-mcp</span><button class="copy" type="button" data-copy="npx -y google-classroom-student-mcp"><span>Copy</span></button></div><div class="links"><a class="btn small" href="#setup" data-lms-jump="classroom">Set up</a><a class="btn small" href="https://github.com/AnonymousOnyx22/google-classroom-student-mcp">GitHub</a><a class="btn small" href="https://www.npmjs.com/package/google-classroom-student-mcp">npm</a></div></div>
     </div>
     <p class="group-label">10 study tools · no school login needed</p>
     <div class="grid">
@@ -222,19 +222,19 @@
         <a class="btn" href="#tools">Pick your tools</a>
       </div>
       <div class="plan plan-pro">
-        <h3>Semester Pass</h3><p class="price">$9 CAD <small>one-time · 4 months</small></p>
+        <h3>Semester Pass</h3><p class="price">$4 CAD <small>one-time · 4 months · about a cup of coffee</small></p>
         <ul><li>Everything in Free</li><li>Automated deadline notifications by Discord, ntfy or email</li><li>Live auto-syncing calendar feed for Apple, Google and Outlook</li><li>Cloud relay, guided desktop setup and priority fixes</li></ul>
         <a class="btn primary" href="/pro/#passes" data-track="pro_click" data-track-label="home_semester">See Pro</a>
       </div>
       <div class="plan">
-        <h3>Full-Year Pass</h3><p class="price">$19 CAD <small>one-time · 12 months</small></p>
+        <h3>Full-Year Pass</h3><p class="price">$9 CAD <small>one-time · 12 months · best value</small></p>
         <ul><li>Everything in the Semester Pass</li><li>Covers fall, winter and summer</li><li>One payment, no subscription, nothing to cancel</li></ul>
         <a class="btn" href="/pro/#passes" data-track="pro_click" data-track-label="home_year">See Pro</a>
       </div>
     </div>
   <div class="cmp-wrap">
     <table class="cmp">
-      <thead><tr><th scope="col">Feature</th><th scope="col">Free<small>$0 forever</small></th><th scope="col" class="pro-col">Pro<small>$9 CAD semester · $19 CAD year</small></th></tr></thead>
+      <thead><tr><th scope="col">Feature</th><th scope="col">Free<small>$0 forever</small></th><th scope="col" class="pro-col">Pro<small>$4 CAD semester · $9 CAD year</small></th></tr></thead>
       <tbody>
       <tr class="grp"><td colspan="3">School platforms</td></tr>
       <tr><td>Brightspace (D2L) connector<small>Browser sign-in through your school's own page, including Microsoft, Duo, Okta and Shibboleth.</small></td><td><span class="yes" aria-label="Included">✓</span></td><td class="pro-col"><span class="yes" aria-label="Included">✓</span></td></tr>
@@ -276,8 +276,8 @@
     <details><summary>Do I need an API token for Canvas?</summary><p>Not anymore. The new Canvas setup opens a browser window where you sign in the way your school does. Existing access tokens still work.</p></details>
     <details><summary>Is my password saved?</summary><p>No. With browser sign-in you type your password into your school's own sign-in page. Only the session is kept, on your own computer.</p></details>
     <details><summary>Can it submit work or change anything at my school?</summary><p>No. The school tools are read-only.</p></details>
-    <details><summary>Does it cost anything?</summary><p>All 14 local MCP servers are free and open source. Pro is optional: a one-time $9 CAD Semester Pass or $19 CAD Full-Year Pass for deadline notifications and a live calendar feed. See <a href="/pro/">Pro</a>.</p></details>
-    <details><summary>Where did Brightspace MCP go?</summary><p>It's still here, and still free. The Brightspace guide is at <a href="/brightspace-mcp/">What is Brightspace MCP?</a>, with setup help for <a href="/claude/">Claude</a> and <a href="/chatgpt/">ChatGPT</a>.</p></details>
+    <details><summary>Does it cost anything?</summary><p>All 14 local MCP servers are free and open source. Pro is optional: a one-time $4 CAD Semester Pass or $9 CAD Full-Year Pass for deadline notifications and a live calendar feed. See <a href="/pro/">Pro</a>.</p></details>
+    <details><summary>Where did Brightspace MCP go?</summary><p>It's still here, and still free. It's one of the four school platforms in the <a href="/#setup">setup section</a> above, next to Canvas, Moodle and Google Classroom.</p></details>
     <details><summary>Something isn't working</summary><p>For Brightspace, run <code>npx -y brightspace-d2l-mcp doctor</code>. For Canvas, run <code>npx canvas-lms-student-mcp doctor</code>. Or <a href="/contact/">contact us</a>.</p></details>
   </section>
 
@@ -290,8 +290,7 @@
 <footer>
   <div class="wrap">
     <p><strong>Student MCP</strong>, built by AnonymousOnyx22, a student developer. Not affiliated with D2L, Instructure, Moodle or Google.
-    · <a href="/more-mcps/">All 14 tools</a> · <a href="/pro/">Pro</a> · <a href="/brightspace-mcp/">Brightspace MCP guide</a> · <a href="/schools/">Schools</a> · <a href="/compare/">Compare</a> · <a href="/claude/">Brightspace + Claude</a> · <a href="/chatgpt/">Brightspace + ChatGPT</a>
-    · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/contact/">Contact</a></p>
+    · <a href="/">Home</a> · <a href="/more-mcps/">All 14 tools</a> · <a href="/pro/">Pro</a> · <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="https://github.com/AnonymousOnyx22/student-mcp-site">GitHub</a></p>
   </div>
 </footer>
 <script src="/site.js" defer></script>

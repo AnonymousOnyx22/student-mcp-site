@@ -3,79 +3,85 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Privacy policy | Brightspace D2L MCP Server</title>
-<meta name="description" content="How Brightspace D2L MCP Server handles your data. Everything runs on your computer.">
+<title>Privacy policy | Student MCP</title>
+<meta name="description" content="How Student MCP handles your data. The tools run on your computer, and your school data never comes to us.">
 <link rel="canonical" href="https://student-mcp-hub.netlify.app/privacy/">
-<meta name="theme-color" content="#0b1020">
+<meta name="theme-color" content="#f8f7f4">
 <meta name="robots" content="index, follow">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Privacy policy | Brightspace D2L MCP Server">
-<meta property="og:description" content="How Brightspace D2L MCP Server handles your data. Everything runs on your computer.">
+<meta property="og:title" content="Privacy policy | Student MCP">
+<meta property="og:description" content="How Student MCP handles your data. The tools run on your computer, and your school data never comes to us.">
 <meta property="og:url" content="https://student-mcp-hub.netlify.app/privacy/">
 <meta property="og:image" content="https://student-mcp-hub.netlify.app/og.png">
-<meta property="og:site_name" content="Brightspace D2L MCP Server">
+<meta property="og:site_name" content="Student MCP">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1020'/%3E%3Cpath d='M18 33l9 9 19-21' stroke='%23ff6a3d' stroke-width='7' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="/styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111315'/%3E%3Ctext x='32' y='46' font-family='Georgia,serif' font-size='42' fill='%23f8f7f4' text-anchor='middle'%3ES%3C/text%3E%3Ccircle cx='50' cy='50' r='5' fill='%2360a5fa'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/hub.css">
+<script>document.documentElement.classList.add("js")</script>
 </head>
-<body>
-<div class="wrap page">
-  <header class="top">
-    <a class="brand" href="/"><span class="brand-mark"><svg width="18" height="18" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 33l11 11 25-27" stroke="#ff6a3d" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Student MCP</a>
-    <nav><a href="/claude/">Claude</a><a href="/chatgpt/">ChatGPT</a><a href="/compare/">Compare</a><a href="/more-mcps/">All tools</a><a href="/pro/">Pro</a><a class="gh" href="/#setup">Get started</a></nav>
-  </header>
+<body class="hub">
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="/"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Student MCP</a>
+    <nav aria-label="Main"><a href="/#setup">Set up</a><a href="/more-mcps/">All 14 tools</a><a href="/#metrics">By the numbers</a><a href="/pro/">Pro</a><a class="cta" href="/#setup">Get started free</a></nav>
+  </div>
+</header>
+<main>
+<div class="wrap">
   <p class="crumbs"><a href="/">Home</a> / Privacy</p>
-  <main>
-    <div class="hero">
-      <h1>Privacy policy</h1>
-      <p class="lede">Short version: your school data never leaves your computer, and we never sell anything.</p>
-      <p class="note">Last updated December 26, 2026</p>
-    </div>
-    <section class="legal">
-      <h2>Who we are</h2>
-      <p>Brightspace D2L MCP Server ("the project", "we") is an independent project by a student developer, published at student-mcp-hub.netlify.app and on GitHub. It is not affiliated with or endorsed by D2L Corporation.</p>
+  <div class="page-hero">
+    <span class="kicker">Legal</span>
+    <h1>Privacy <em>policy</em></h1>
+    <p class="lede">Short version: your school data never leaves your computer, and we never sell anything.</p>
+    <p class="note">Last updated December 27, 2026</p>
+  </div>
+  <section class="legal">
+    <h2>Who we are</h2>
+    <p>Student MCP ("the project", "we") is an independent project by a student developer, published at student-mcp-hub.netlify.app and on GitHub. It is not affiliated with or endorsed by D2L, Instructure, Moodle or Google.</p>
 
-      <h2>The app</h2>
-      <p>Brightspace MCP runs entirely on your own computer. It signs in to Brightspace through a normal browser window, and your session stays on your computer. Your courses, grades and files go from Brightspace straight to your computer and to the AI app you choose. None of it is sent to us.</p>
-      <p>The only outside request it makes on its own is a check of the public npm registry to see whether a newer version exists. That request doesn't include any personal or school information.</p>
-      <p>The AI app you connect (for example Claude, ChatGPT or Cursor) receives the answers it asks for. That company's own privacy policy covers what it does with them.</p>
+    <h2>The tools</h2>
+    <p>The 14 Student MCP servers run entirely on your own computer. The school tools sign in to your school platform (Brightspace, Canvas, Moodle or Google Classroom) the normal way, and your session stays on your computer. Your courses, grades and files go from your school straight to your computer and to the AI app you choose. None of it is sent to us.</p>
+    <p>The only outside request a tool makes on its own is a check of the public npm registry to see whether a newer version exists. That request doesn't include any personal or school information.</p>
+    <p>The AI app you connect (for example Claude, ChatGPT or Cursor) receives the answers it asks for. That company's own privacy policy covers what it does with them.</p>
 
-      <h2>This website</h2>
-      <p>The site is hosted by Netlify, which keeps standard server logs such as IP address, browser type and the pages requested. The site counts anonymous events (page views, install-command copies, and Pro waitlist or checkout clicks) without cookies and without collecting your email, IP address or any identifier. The count respects Do Not Track and Global Privacy Control. We don't use advertising trackers or sell any data. If you send a message through the contact form, we keep your email and message only to reply. Ask us to delete them anytime.</p>
+    <h2>This website</h2>
+    <p>The site is hosted by Netlify, which keeps standard server logs such as IP address, browser type and the pages requested. The site counts anonymous events (page views, install-command copies, and Pro waitlist or checkout clicks) without cookies and without collecting your email, IP address or any identifier. The count respects Do Not Track and Global Privacy Control. We don't use advertising trackers or sell any data. If you send a message through the contact form, we keep your email and message only to reply. Ask us to delete them anytime.</p>
 
-      <h2>Payments and accounts</h2>
-      <p>The 14 local MCP servers are free and need no account with us. Optional Pro passes are one-time payments handled by Stripe. We don't see or store your card details. Stripe keeps the payment record, and a Pro key is derived from that payment so we can check when the pass ends.</p>
-      <p>If you join the Pro early-access list, we keep the email, school platform and pass you picked only to tell you when Pro opens. Ask us to delete them anytime.</p>
+    <h2>Payments and accounts</h2>
+    <p>The 14 local MCP servers are free and need no account with us. Optional Pro passes are one-time payments handled by Stripe. We don't see or store your card details. Stripe keeps the payment record, and a Pro key is derived from that payment so we can check when the pass ends.</p>
+    <p>If you join the Pro early-access list, we keep the email, school platform and pass you picked only to tell you about Pro. Ask us to delete them anytime.</p>
 
-      <h2>Your choices</h2>
-      <ul>
-        <li>Remove everything from your computer at any time with <code>npx brightspace-d2l-mcp uninstall</code>.</li>
-        <li>Ask us for a copy of your data, to correct it, or to delete anything we hold about you. We'll do it within 30 days.</li>
-      </ul>
+    <h2>Your choices</h2>
+    <ul>
+      <li>Remove a tool from your computer at any time. For Brightspace, run <code>npx brightspace-d2l-mcp uninstall</code>. Other tools list their removal steps in their README on GitHub.</li>
+      <li>Ask us for a copy of your data, to correct it, or to delete anything we hold about you. We'll do it within 30 days.</li>
+    </ul>
 
-      <h2>Sharing</h2>
-      <p>We don't sell or rent personal information. We share it only with the services needed to run the project (Netlify for hosting), or when required by law.</p>
+    <h2>Sharing</h2>
+    <p>We don't sell or rent personal information. We share it only with the services needed to run the project (Netlify for hosting and Stripe for Pro payments), or when required by law.</p>
 
-      <h2>Security</h2>
-      <p>All traffic uses HTTPS, your Brightspace session stays on your own computer, and the app can only read from Brightspace, never write. No system is perfectly secure, but if a breach ever affects your information we'll tell you and the authorities as the law requires.</p>
+    <h2>Security</h2>
+    <p>All traffic uses HTTPS, your school session stays on your own computer, and the school tools can only read from your school, never write. No system is perfectly secure, but if a breach ever affects your information we'll tell you and the authorities as the law requires.</p>
 
-      <h2>Children</h2>
-      <p>The project is meant for college and university students. It isn't directed at children under 13.</p>
+    <h2>Children</h2>
+    <p>The project is meant for college and university students. It isn't directed at children under 13.</p>
 
-      <h2>Changes</h2>
-      <p>If this policy changes, the date at the top changes too. </p>
+    <h2>Changes</h2>
+    <p>If this policy changes, the date at the top changes too.</p>
 
-      <h2>Contact</h2>
-      <p>Privacy questions or requests: use the <a href="/contact/">contact form</a>.</p>
-      <p>If you're in Canada and aren't satisfied with our answer, you can contact the Office of the Privacy Commissioner of Canada.</p>
-    </section>
-  </main>
-  <footer>
-    <p><a href="/brightspace-mcp/">What is Brightspace MCP?</a> · Brightspace D2L MCP Server, built by AnonymousOnyx22, a student developer. Not affiliated with D2L.
-    · <a href="/">Home</a> · <a href="/more-mcps/">All student tools</a> · <a href="/compare/">Compare</a>
-    · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/contact/">Contact</a></p>
-  </footer>
+    <h2>Contact</h2>
+    <p>Privacy questions or requests: use the <a href="/contact/">contact form</a>.</p>
+    <p>If you're in Canada and aren't satisfied with our answer, you can contact the Office of the Privacy Commissioner of Canada.</p>
+  </section>
 </div>
+</main>
+<footer>
+  <div class="wrap">
+    <p><strong>Student MCP</strong>, built by AnonymousOnyx22, a student developer. Not affiliated with D2L, Instructure, Moodle or Google.
+    · <a href="/">Home</a> · <a href="/more-mcps/">All 14 tools</a> · <a href="/pro/">Pro</a> · <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="https://github.com/AnonymousOnyx22/student-mcp-site">GitHub</a></p>
+  </div>
+</footer>
+<script src="/hub-motion.js" defer></script>
 <script src="/analytics.js" defer></script>
 </body>
 </html>
