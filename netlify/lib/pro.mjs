@@ -120,7 +120,7 @@ function form(value, prefix = "", out = new URLSearchParams()) {
 export const CHECKOUT_STRIPE_VERSION = "2025-09-30.clover";
 
 export const CHECKOUT_BRANDING = {
-  display_name: "Student MCP",
+  display_name: "Payment Holdings",
   background_color: "#f8f7f4",
   button_color: "#1d4ed8",
 };
@@ -293,7 +293,7 @@ export async function checkout(req) {
       success_url: `${publicUrl()}/pro/activate?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${publicUrl()}/pro/`,
       allow_promotion_codes: true,
-      // Show "Student MCP" and the site's paper-and-ink colors instead of the
+      // Show "Payment Holdings" and the site's paper-and-ink colors instead of the
       // account-wide Stripe branding, without changing the account settings.
       branding_settings: CHECKOUT_BRANDING,
     }, { stripeVersion: CHECKOUT_STRIPE_VERSION });

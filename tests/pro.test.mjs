@@ -91,14 +91,14 @@ test("checkout creates a one-time payment session for the chosen pass", async ()
   assert.equal(sem.get("mode"), "payment");
 });
 
-test("checkout brands the Stripe page as Student MCP with the paper-and-ink colors", async () => {
+test("checkout brands the Stripe page as Payment Holdings with the paper-and-ink colors", async () => {
   stripe.responses["POST checkout/sessions"] = [200, { url: "https://checkout.stripe.com/c/pay/cs_brand" }];
   for (const plan of ["semester", "year"]) {
     await post("/api/checkout", { plan });
     const call = stripe.calls.at(-1);
     assert.equal(call.path, "checkout/sessions");
     const body = new URLSearchParams(call.body);
-    assert.equal(body.get("branding_settings[display_name]"), "Student MCP");
+    assert.equal(body.get("branding_settings[display_name]"), "Payment Holdings");
     assert.equal(body.get("branding_settings[background_color]"), "#f8f7f4");
     assert.equal(body.get("branding_settings[button_color]"), "#1d4ed8");
     assert.equal(call.headers["stripe-version"], "2025-09-30.clover");
