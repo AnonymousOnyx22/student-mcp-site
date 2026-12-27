@@ -20,7 +20,7 @@ beforeEach(() => {
   globalThis.fetch = async (url, init = {}) => {
     const u = new URL(url);
     const path = u.pathname.replace("/v1/", "") + (u.search || "");
-    stripe.calls.push({ path, method: init.method, body: init.body?.toString() });
+    stripe.calls.push({ path, method: init.method, body: init.body?.toString(), headers: init.headers ?? {} });
     const key = `${init.method} ${path}`;
     const bare = `${init.method} ${u.pathname.replace("/v1/", "")}`;
     const [status, body] = stripe.responses[key] ?? stripe.responses[bare] ?? [404, { error: { message: "No such thing" } }];
@@ -89,6 +89,38 @@ test("checkout creates a one-time payment session for the chosen pass", async ()
   const sem = new URLSearchParams(stripe.calls[1].body);
   assert.equal(sem.get("line_items[0][price_data][unit_amount]"), "400");
   assert.equal(sem.get("mode"), "payment");
+});
+
+test("checkout brands the Stripe page as Student MCP with the paper-and-ink colors", async () => {
+  stripe.responses["POST checkout/sessions"] = [200, { url: "https://checkout.stripe.com/c/pay/cs_brand" }];
+  for (const plan of ["semester", "year"]) {
+    await post("/api/checkout", { plan });
+    const call = stripe.calls.at(-1);
+    assert.equal(call.path, "checkout/sessions");
+    const body = new URLSearchParams(call.body);
+    assert.equal(body.get("branding_settings[display_name]"), "Student MCP");
+    assert.equal(body.get("branding_settings[background_color]"), "#f8f7f4");
+    assert.equal(body.get("branding_settings[button_color]"), "#1d4ed8");
+    assert.equal(call.headers["stripe-version"], "2025-09-30.clover");
+  }
+});
+
+test("other Stripe calls keep the account's default API version", async () => {
+  process.env.STRIPE_PRICE_SEMESTER = "price_sem";
+  stripe.responses["GET prices/price_sem"] = [200, { id: "price_sem", unit_amount: 400, currency: "cad", active: true }];
+  stripe.responses["POST checkout/sessions"] = [200, { url: "https://checkout.stripe.com/c/pay/cs_v" }];
+  await post("/api/checkout", { plan: "semester" });
+  delete process.env.STRIPE_PRICE_SEMESTER;
+  const priceCall = stripe.calls.find((c) => c.path === "prices/price_sem");
+  assert.ok(priceCall, "price lookup happened");
+  assert.equal(priceCall.headers["stripe-version"], undefined);
+
+  const created = Math.floor(Date.now() / 1000);
+  stripe.responses["GET checkout/sessions/cs_done"] = [200, paidSession("semester", created)];
+  await handler(new Request("https://student-mcp-hub.netlify.app/pro/activate?session_id=cs_done"));
+  const getCall = stripe.calls.find((c) => c.path === "checkout/sessions/cs_done");
+  assert.ok(getCall, "session lookup happened");
+  assert.equal(getCall.headers["stripe-version"], undefined);
 });
 
 test("checkout uses a configured Stripe price id only while it charges the current price", async () => {

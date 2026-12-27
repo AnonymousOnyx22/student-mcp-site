@@ -114,12 +114,25 @@ function form(value, prefix = "", out = new URLSearchParams()) {
   return out;
 }
 
-export async function stripeCall(method, path, params) {
+// branding_settings on Checkout Sessions needs API version 2025-09-30.clover or later.
+// It is sent only when creating a Checkout Session, so every other Stripe call keeps
+// using the account's default API version.
+export const CHECKOUT_STRIPE_VERSION = "2025-09-30.clover";
+
+export const CHECKOUT_BRANDING = {
+  display_name: "Student MCP",
+  background_color: "#f8f7f4",
+  button_color: "#1d4ed8",
+};
+
+export async function stripeCall(method, path, params, { stripeVersion } = {}) {
   const key = env("STRIPE_SECRET_KEY");
   if (!key) throw new Error("Payments aren't set up yet.");
+  const headers = { authorization: `Bearer ${key}`, "content-type": "application/x-www-form-urlencoded" };
+  if (stripeVersion) headers["stripe-version"] = stripeVersion;
   const res = await fetch(`https://api.stripe.com/v1/${path}`, {
     method,
-    headers: { authorization: `Bearer ${key}`, "content-type": "application/x-www-form-urlencoded" },
+    headers,
     body: params ? form(params) : undefined,
     signal: AbortSignal.timeout(15_000),
   });
@@ -280,7 +293,10 @@ export async function checkout(req) {
       success_url: `${publicUrl()}/pro/activate?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${publicUrl()}/pro/`,
       allow_promotion_codes: true,
-    });
+      // Show "Student MCP" and the site's paper-and-ink colors instead of the
+      // account-wide Stripe branding, without changing the account settings.
+      branding_settings: CHECKOUT_BRANDING,
+    }, { stripeVersion: CHECKOUT_STRIPE_VERSION });
     return redirect(session.url);
   } catch (error) {
     return problem("Checkout isn't available", `${esc(error.message)} You can join the <a href="/pro/#waitlist">early-access list</a> instead.`, 503);
