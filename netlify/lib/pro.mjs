@@ -10,9 +10,25 @@
 // Netlify Forms early-access list and /api/checkout sends people back to it.
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-export function env(name, fallback = "") {
-  return (globalThis.Netlify?.env?.get?.(name) ?? process.env[name] ?? fallback).trim();
+// Cloudflare Pages passes its bindings and secrets as context.env on every
+// request. The Pages Function wrappers call useEnv(context.env) first, so the
+// same helper works on Netlify (Netlify.env / process.env) and Cloudflare.
+let boundEnv;
+
+export function useEnv(bindings) {
+  boundEnv = bindings && typeof bindings === "object" ? bindings : undefined;
 }
+
+export function env(name, fallback = "") {
+  const bound = boundEnv?.[name];
+  const value = (typeof bound === "string" ? bound : undefined)
+    ?? globalThis.Netlify?.env?.get?.(name)
+    ?? globalThis.process?.env?.[name]
+    ?? fallback;
+  return String(value).trim();
+}
+
+export const PRO_PACKAGE = "brightspace-mcp-pro.tgz";
 
 const publicUrl = () => env("PUBLIC_URL", "https://student-mcp-hub.netlify.app").replace(/\/$/, "");
 
@@ -310,6 +326,38 @@ async function completedPass(sessionId) {
   return { session, key: licenseKeyForSession(sessionId) };
 }
 
+// Where the Pro package is downloaded from: the site the buyer is on (so
+// Cloudflare Pages, previews and Netlify each serve their own copy), falling
+// back to PUBLIC_URL.
+function siteOrigin(req) {
+  try {
+    const origin = new URL(req.url).origin;
+    if (/^https?:\/\//.test(origin)) return origin;
+  } catch {}
+  return publicUrl();
+}
+
+const cmdBox = (label, command) =>
+  `<div class="cmd"><span class="p">${esc(label)}</span><span>${esc(command)}</span><button class="copy" type="button" data-copy="${esc(command)}" aria-label="Copy: ${esc(command)}"><span>Copy</span></button></div>`;
+
+/** Two-step setup shown on /pro/activate after the key. */
+export function setupSteps(req, key) {
+  const pkg = `${siteOrigin(req)}/pro/${PRO_PACKAGE}`;
+  const activate = `npx -y ${pkg} pro activate ${key}`;
+  const sync = `npx -y ${pkg} pro sync-files --enable`;
+  return `      <div class="panel setup-steps">
+        <h2>Set up Pro in two steps</h2>
+        <p class="note">Open a terminal (Terminal on Mac, PowerShell on Windows) and paste each command. You need <a href="https://nodejs.org/" rel="noopener">Node.js 20 or newer</a>.</p>
+        <ol>
+          <li><p><b>Turn on your Pro pass.</b> This saves your key on this computer.</p>
+            ${cmdBox("1", activate)}</li>
+          <li><p><b>Optional:</b> keep course PDFs and slides sorted automatically into Term / Course / Module folders.</p>
+            ${cmdBox("2", sync)}</li>
+        </ol>
+        <p class="note">Package: <a href="/pro/brightspace-mcp-pro.tgz" download>${PRO_PACKAGE}</a>. Questions? Use the <a href="/contact/">contact form</a>.</p>
+      </div>`;
+}
+
 export async function activatePage(req) {
   const sessionId = new URL(req.url).searchParams.get("session_id") || "";
   if (!/^cs_[A-Za-z0-9_]+$/.test(sessionId)) return problem("Missing payment", "This page needs the link Stripe sent you back with.");
@@ -330,7 +378,8 @@ export async function activatePage(req) {
       <h1>You're in. Here's your <em>Pro key.</em></h1>
       <p class="lede">This was a one-time payment. Nothing renews and there is nothing to cancel.</p>
       <div class="cmd big"><span class="p">key</span><span>${esc(key)}</span><button class="copy" type="button" data-copy="${esc(key)}"><span>Copy</span></button></div>
-      <p class="note">Save this key. You'll use it to turn on Pro alerts and your live calendar feed. The free local MCP servers keep working without any key.</p>
+      <p class="note">Save this key. You'll use it to turn on Pro. The free local MCP servers keep working without any key.</p>
+${setupSteps(req, key)}
       <div class="cta-row"><a class="btn primary" href="/more-mcps/">Back to the free tools</a><a class="btn" href="/contact/">Need help?</a></div>`);
 }
 

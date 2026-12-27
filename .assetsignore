@@ -1,0 +1,16 @@
+# Files that are part of the repo but should not be served as public static
+# assets by `wrangler pages deploy` (Cloudflare Pages).
+.git
+.gitignore
+.netlify
+node_modules
+functions
+netlify
+netlify.toml
+tests
+package.json
+package-lock.json
+wrangler.toml
+.wrangler
+README.md
+.assetsignore

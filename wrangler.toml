@@ -1,0 +1,7 @@
+# Cloudflare Pages project for the Student MCP site.
+# Deploy: npx wrangler pages deploy . --project-name student-mcp-hub
+name = "student-mcp-hub"
+pages_build_output_dir = "."
+compatibility_date = "2026-12-01"
+# nodejs_compat provides node:crypto (HMAC license keys) and Buffer.
+compatibility_flags = ["nodejs_compat"]

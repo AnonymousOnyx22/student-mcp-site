@@ -423,3 +423,137 @@ test("Pro copy describes quiet, zero-token, opt-in upgrades", () => {
     assert.doesNotMatch(html, /Cloud relay/, f);
   }
 });
+
+// ---------- Cloudflare Pages ----------
+
+const cf = {
+  status: await import("../functions/api/pro-status.js"),
+  checkout: await import("../functions/api/checkout.js"),
+  license: await import("../functions/api/license.js"),
+  activate: await import("../functions/pro/activate.js"),
+  manage: await import("../functions/api/manage.js"),
+  event: await import("../functions/api/event.js"),
+  setup: await import("../functions/pro/setup.cmd.js"),
+};
+
+const CF_ENV = {
+  STRIPE_SECRET_KEY: "sk_test_cf",
+  LICENSE_SECRET: "cloudflare-secret-cloudflare-secret-0123",
+  PUBLIC_URL: "https://student-mcp.pages.dev",
+};
+
+const cfCall = (mod, path, { method = "GET", body, env = CF_ENV } = {}) =>
+  mod.onRequest({
+    request: new Request(`https://student-mcp.pages.dev${path}`, {
+      method,
+      headers: body ? { "content-type": "application/json" } : {},
+      body: body ? JSON.stringify(body) : undefined,
+    }),
+    env,
+    params: {},
+  });
+
+async function withoutProcessEnv(fn) {
+  const saved = { STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY, LICENSE_SECRET: process.env.LICENSE_SECRET, PUBLIC_URL: process.env.PUBLIC_URL };
+  delete process.env.STRIPE_SECRET_KEY;
+  delete process.env.LICENSE_SECRET;
+  delete process.env.PUBLIC_URL;
+  try { return await fn(); } finally {
+    for (const [k, v] of Object.entries(saved)) if (v !== undefined) process.env[k] = v;
+    lib.useEnv(undefined);
+  }
+}
+
+test("Cloudflare Pages Functions read Stripe settings from context.env", async () => {
+  await withoutProcessEnv(async () => {
+    const status = await (await cfCall(cf.status, "/api/pro-status")).json();
+    assert.equal(status.checkoutEnabled, true);
+    assert.equal(status.mode, "checkout");
+
+    stripe.responses["POST checkout/sessions"] = [200, { url: "https://checkout.stripe.com/c/pay/cs_cf" }];
+    const res = await cfCall(cf.checkout, "/api/checkout", { method: "POST", body: { plan: "semester" } });
+    assert.equal(res.status, 303);
+    assert.equal(res.headers.get("location"), "https://checkout.stripe.com/c/pay/cs_cf");
+    const call = stripe.calls.at(-1);
+    assert.equal(call.headers.authorization, "Bearer sk_test_cf");
+    assert.equal(new URLSearchParams(call.body).get("success_url"), "https://student-mcp.pages.dev/pro/activate?session_id={CHECKOUT_SESSION_ID}");
+
+    const none = await (await cfCall(cf.status, "/api/pro-status", { env: {} })).json();
+    assert.equal(none.checkoutEnabled, false);
+  });
+  // Netlify keeps working from process.env after Cloudflare requests.
+  const status = await (await handler(new Request("https://student-mcp-hub.netlify.app/api/pro-status"))).json();
+  assert.equal(status.checkoutEnabled, true);
+});
+
+test("Cloudflare Pages Functions sign and check keys with LICENSE_SECRET from context.env", async () => {
+  const created = Math.floor(Date.now() / 1000) - 60;
+  stripe.responses["GET checkout/sessions/cs_done"] = [200, paidSession("year", created)];
+  stripe.responses["GET payment_intents/pi_123?expand[]=latest_charge"] = [200, { latest_charge: { refunded: false, disputed: false } }];
+  await withoutProcessEnv(async () => {
+    const page = await cfCall(cf.activate, "/pro/activate?session_id=cs_done");
+    assert.equal(page.status, 200);
+    const html = await page.text();
+    lib.useEnv(CF_ENV);
+    const key = licenseKeyForSession("cs_done");
+    assert.ok(html.includes(key));
+    const check = await (await cfCall(cf.license, "/api/license", { method: "POST", body: { key } })).json();
+    assert.equal(check.active, true);
+    assert.equal(check.plan, "year");
+    // A key signed with a different secret is rejected.
+    lib.useEnv({ LICENSE_SECRET: "another-secret-another-secret-another-0123" });
+    const other = licenseKeyForSession("cs_done");
+    const bad = await (await cfCall(cf.license, "/api/license", { method: "POST", body: { key: other } })).json();
+    assert.equal(bad.active, false);
+  });
+});
+
+test("Cloudflare Pages Functions keep the Netlify method rules", async () => {
+  assert.equal((await cfCall(cf.checkout, "/api/checkout")).status, 405);
+  assert.equal((await cfCall(cf.license, "/api/license")).status, 405);
+  assert.equal((await cfCall(cf.manage, "/api/manage")).status, 405);
+  assert.equal((await cfCall(cf.event, "/api/event", { method: "GET" })).status, 204);
+  assert.equal((await cfCall(cf.activate, "/pro/activate", { method: "POST" })).status, 405);
+  assert.equal((await cfCall(cf.activate, "/pro/activate")).status, 400);
+  assert.equal((await cfCall(cf.setup, "/pro/setup.cmd")).status, 404);
+});
+
+test("/pro/activate shows copyable install and activation commands, and the Pro package is hosted", async () => {
+  const { existsSync, statSync } = await import("node:fs");
+  const created = Math.floor(Date.now() / 1000) - 60;
+  stripe.responses["GET checkout/sessions/cs_done"] = [200, paidSession("semester", created)];
+  const key = licenseKeyForSession("cs_done");
+  for (const res of [
+    await handler(new Request("https://student-mcp-hub.netlify.app/pro/activate?session_id=cs_done")),
+    await cfCall(cf.activate, "/pro/activate?session_id=cs_done"),
+  ]) {
+    assert.equal(res.status, 200);
+    const html = await res.text();
+    const origin = res === undefined ? "" : (html.includes("https://student-mcp.pages.dev/pro/") ? "https://student-mcp.pages.dev" : "https://student-mcp-hub.netlify.app");
+    const activate = `npx -y ${origin}/pro/brightspace-mcp-pro.tgz pro activate ${key}`;
+    const sync = `npx -y ${origin}/pro/brightspace-mcp-pro.tgz pro sync-files --enable`;
+    assert.ok(html.includes(activate), `missing activate command for ${origin}`);
+    assert.ok(html.includes(sync), `missing sync command for ${origin}`);
+    assert.ok(html.includes(`data-copy="${key}"`), "key copy button");
+    assert.ok(html.includes(`data-copy="${activate}"`), "activate copy button");
+    assert.ok(html.includes(`data-copy="${sync}"`), "sync copy button");
+    assert.ok(html.includes('href="/pro/brightspace-mcp-pro.tgz"'));
+    assert.match(html, /class="panel setup-steps"/);
+    assert.match(html, /<header class="nav">/);
+  }
+  const tgz = new URL("../pro/brightspace-mcp-pro.tgz", import.meta.url);
+  assert.ok(existsSync(tgz), "pro/brightspace-mcp-pro.tgz missing");
+  const size = statSync(tgz).size;
+  assert.ok(size > 10_000 && size < 2 * 1024 * 1024, `tgz size ${size}`);
+});
+
+test("security headers file and Cloudflare Pages config are in place", () => {
+  const headers = readFileSync(new URL("../_headers", import.meta.url), "utf8");
+  for (const h of ["X-Frame-Options: DENY", "X-Content-Type-Options: nosniff", "Referrer-Policy: strict-origin-when-cross-origin", "Permissions-Policy: camera=(), microphone=(), geolocation=()"]) {
+    assert.ok(headers.includes(h), h);
+  }
+  const wrangler = readFileSync(new URL("../wrangler.toml", import.meta.url), "utf8");
+  assert.match(wrangler, /pages_build_output_dir = "\."/);
+  assert.match(wrangler, /compatibility_flags = \["nodejs_compat"\]/);
+  assert.ok(readFileSync(new URL("../netlify.toml", import.meta.url), "utf8").includes('publish = "."'));
+});

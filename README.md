@@ -14,9 +14,28 @@ Static site for the free, open source student MCP servers, plus the optional Pro
 npm test
 ```
 
+## Cloudflare Pages
+
+The same repo also deploys to Cloudflare Pages with no build step. `functions/` holds thin
+Pages Function wrappers around `netlify/lib/pro.mjs`, and `netlify/functions/*` stays in place
+for Netlify. `_headers` sets the security headers on both hosts.
+
+```
+npx wrangler login
+npx wrangler pages project create student-mcp-hub --production-branch main
+npx wrangler pages deploy . --project-name student-mcp-hub --branch main
+```
+
+Set the same environment variables (below) as Pages secrets, for example
+`npx wrangler pages secret put STRIPE_SECRET_KEY --project-name student-mcp-hub`.
+Set `PUBLIC_URL` to the Pages URL or custom domain.
+
+The Pro package buyers install is hosted at `/pro/brightspace-mcp-pro.tgz`, and `/pro/activate`
+shows the install and activation commands after checkout.
+
 ## Turning Stripe checkout on
 
-Set these in Netlify environment variables, then redeploy:
+Set these in the Netlify (or Cloudflare Pages) environment variables, then redeploy:
 
 - `STRIPE_SECRET_KEY`: Stripe secret key (test or live).
 - `LICENSE_SECRET`: random string, at least 32 characters, used to sign `bmp_` keys. Don't change it after keys are issued.
