@@ -313,7 +313,7 @@ test("every kept page uses the paper-and-ink design, shared navbar and footer", 
     assert.match(html, /href="\/hub\.css"/, f);
     assert.match(html, /src="\/hub-motion\.js"/, f);
     assert.doesNotMatch(html, /styles\.css/, f);
-    assert.match(html, /<header class="nav">[\s\S]*Set up[\s\S]*All 14 tools[\s\S]*By the numbers[\s\S]*Pro[\s\S]*Get started free[\s\S]*<\/header>/, f);
+    assert.match(html, /<header class="nav">[\s\S]*Set up[\s\S]*All 14 tools[\s\S]*Pro[\s\S]*Get started free[\s\S]*<\/header>/, f);
     for (const link of ["/", "/more-mcps/", "/pro/", "/contact/", "/privacy/", "/terms/", "https://github.com/AnonymousOnyx22/student-mcp-site"]) {
       assert.ok(html.includes(`<a href="${link}">`), `${f} footer link ${link}`);
     }
@@ -363,5 +363,43 @@ test("no dead internal links, removed pages, old prices or stale branding anywhe
       const rel = target.replace(/^\//, "") + (target.endsWith("/") ? "index.html" : "");
       assert.ok(existsSync(new URL(rel, root)), `${f} -> ${target} is missing`);
     }
+  }
+});
+
+test("removed sections stay removed and the provider marquee is in place", () => {
+  const home = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const pro = readFileSync(new URL("../pro/index.html", import.meta.url), "utf8");
+  assert.doesNotMatch(home, /Three steps, then you just ask|id="how"/);
+  assert.doesNotMatch(home, /id="metrics"|by the numbers/i);
+  for (const [label, html] of [["home", home], ["pro", pro]]) {
+    assert.doesNotMatch(html, /Study tools \(no school login\)/, label);
+    for (const grp of ["School platforms", "The basics", "Pro extras"]) assert.ok(html.includes(`<tr class="grp"><td colspan="3">${grp}</td></tr>`), `${label} ${grp}`);
+  }
+  assert.match(home, /class="mq-band"/);
+  assert.match(home, /class="mq-track"/);
+  assert.equal((home.match(/class="mq-group"/g) || []).length, 2);
+  for (const name of ["Claude", "ChatGPT", "Cursor", "VS Code \/ GitHub Copilot", "Windsurf", "Codex", "Gemini CLI", "Cline", "Zed", "LM Studio"]) {
+    assert.ok(home.includes(`<span>${name}</span>`), name);
+  }
+  const svgs = home.match(/<svg aria-hidden="true"[^>]*>/g) || [];
+  assert.equal(svgs.length, 40);
+  for (const tag of svgs) assert.match(tag, /fill="#ffffff"/);
+  const css = readFileSync(new URL("../hub.css", import.meta.url), "utf8");
+  assert.match(css, /@keyframes mq-scroll \{ from \{ transform: translate3d\(0, 0, 0\); \} to \{ transform: translate3d\(-50%, 0, 0\); \} \}/);
+  assert.match(css, /animation: mq-scroll 60s linear infinite/);
+  assert.doesNotMatch(css, /mq-[^{]*:hover[^{]*\{[^}]*animation-play-state/);
+});
+
+test("no #metrics links remain anywhere", async () => {
+  const { readdirSync, statSync } = await import("node:fs");
+  const root = new URL("../", import.meta.url);
+  const walk = (dir) => readdirSync(dir).flatMap((name) => {
+    if ([".git", "node_modules", ".netlify"].includes(name)) return [];
+    const full = new URL(name, dir);
+    return statSync(full).isDirectory() ? walk(new URL(name + "/", dir)) : [full];
+  });
+  for (const f of walk(root)) {
+    if (f.pathname.includes("/tests/")) continue;
+    assert.doesNotMatch(readFileSync(f, "utf8"), /#metrics|By the numbers/, f.pathname);
   }
 });

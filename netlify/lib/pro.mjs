@@ -178,7 +178,7 @@ function page(title, body, status = 200) {
 <header class="nav">
   <div class="wrap nav-in">
     <a class="brand" href="/"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Student MCP</a>
-    <nav aria-label="Main"><a href="/#setup">Set up</a><a href="/more-mcps/">All 14 tools</a><a href="/#metrics">By the numbers</a><a href="/pro/" aria-current="page">Pro</a><a class="cta" href="/#setup">Get started free</a></nav>
+    <nav aria-label="Main"><a href="/#setup">Set up</a><a href="/more-mcps/">All 14 tools</a><a href="/pro/" aria-current="page">Pro</a><a class="cta" href="/#setup">Get started free</a></nav>
   </div>
 </header>
 <main>
