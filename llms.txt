@@ -28,7 +28,13 @@ GPA Calculator, Citations, Study Planner, Paper Finder, Syllabus Calendar, BibTe
 
 ## Pro (optional)
 
-All 14 local MCP servers are free. Pro is an optional one-time pass that adds automated deadline notifications by Discord DM, ntfy or email, plus a live webcal calendar feed for Apple, Google and Outlook.
+All 14 local MCP servers are free. Pro is an optional one-time pass with quiet, zero-token, zero-nag upgrades:
+
+- Live auto-syncing webcal:// calendar for Apple, Google and Outlook, which removes assignments automatically once they are submitted
+- Auto-sorted local course files: PDFs, slides and handouts saved into clean Term / Course / Module folders, so AI apps can read them offline without spending tokens re-fetching them
+- Stay signed in and keep your MCP configured: a silent background session check, plus restoring the MCP entry in your AI app if an update removes it
+- Opt-in-only reminders (off by default): Discord webhook, ntfy or email alerts only if you turn them on
+- Instant Pro license key after checkout, plus priority fixes
 
 - Semester Pass: $4 CAD, one-time, 4 months (about a cup of coffee)
 - Full-Year Pass: $9 CAD, one-time, 12 months (best value)

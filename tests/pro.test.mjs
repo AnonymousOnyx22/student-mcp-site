@@ -261,7 +261,8 @@ test("site copy, redirects and waitlist form", () => {
   assert.match(pro, /\$4 CAD/);
   assert.match(pro, /\$9 CAD/);
   assert.doesNotMatch(pro, /\$19 CAD/);
-  assert.match(pro, /Discord DM, ntfy or email/);
+  assert.match(pro, /Discord webhook, ntfy or email/);
+  assert.doesNotMatch(pro, /Discord DM/);
   const more = readFileSync(new URL("../more-mcps/index.html", import.meta.url), "utf8");
   assert.equal((more.match(/class="card"/g) || []).length, 14);
   assert.match(more, /100% free, open source and read-only/);
@@ -401,5 +402,24 @@ test("no #metrics links remain anywhere", async () => {
   for (const f of walk(root)) {
     if (f.pathname.includes("/tests/")) continue;
     assert.doesNotMatch(readFileSync(f, "utf8"), /#metrics|By the numbers/, f.pathname);
+  }
+});
+
+test("Pro copy describes quiet, zero-token, opt-in upgrades", () => {
+  const files = ["index.html", "pro/index.html", "more-mcps/index.html", "llms.txt"];
+  for (const f of files) {
+    const text = readFileSync(new URL("../" + f, import.meta.url), "utf8");
+    assert.doesNotMatch(text, /Discord DM/i, f);
+    assert.match(text, /zero-token/i, f);
+    assert.match(text, /sorted/i, f);
+    assert.match(text, /signed in/i, f);
+  }
+  for (const f of ["index.html", "pro/index.html"]) {
+    const html = readFileSync(new URL("../" + f, import.meta.url), "utf8");
+    for (const row of ["Live auto-syncing <code>webcal://</code> calendar", "Auto-sorted local course files", "Stay signed in and keep your MCP configured", "Opt-in-only reminders (off by default)", "Instant Pro license key after Stripe checkout"]) {
+      assert.ok(html.includes(row), `${f} missing ${row}`);
+    }
+    assert.doesNotMatch(html, /Automated deadline notifications/, f);
+    assert.doesNotMatch(html, /Cloud relay/, f);
   }
 });
