@@ -5,7 +5,7 @@ Static site for the free, open source student MCP servers, plus the optional Pro
 - All 14 local MCP servers are free. `/more-mcps/` is the hub.
 - Pages: `/`, `/more-mcps/`, `/pro/`, `/pro/thanks/`, `/contact/`, `/contact/sent/`, `/privacy/`, `/terms/`, plus `404.html`.
 - `/pro/` offers one-time passes: $4 CAD Semester Pass (4 months) and $9 CAD Full-Year Pass (12 months).
-- Without Stripe settings, `/pro/` runs as an early-access waitlist (Netlify Forms, form name `pro-waitlist`).
+- Without Stripe settings, `/pro/` runs as an early-access waitlist. The waitlist and the `/contact/` form post to `/api/contact`.
 - `netlify/functions/pro.mjs` serves checkout, license checks, pass status and anonymous event counts.
 
 ## Tests
@@ -29,6 +29,15 @@ npx wrangler pages deploy . --project-name student-mcp-hub --branch main
 Set the same environment variables (below) as Pages secrets, for example
 `npx wrangler pages secret put STRIPE_SECRET_KEY --project-name student-mcp-hub`.
 Set `PUBLIC_URL` to the Pages URL or custom domain.
+
+## Contact form and Pro waitlist
+
+`/contact/` and the Pro early-access list post to the Pages Function `functions/api/contact.js`,
+which validates the email and message. If `CONTACT_WEBHOOK_URL` is set, each submission is sent
+there as JSON and the visitor is redirected to `/contact/sent/` or `/pro/thanks/`. If it is not set,
+or the webhook fails, the visitor sees a page saying the message was **not** sent, with what they
+wrote kept and a prefilled GitHub issue link (plus a mailto link if `CONTACT_EMAIL` is set), so
+nothing is silently dropped. JSON clients get `delivered: true` or `delivered: false`.
 
 The Pro package buyers install is hosted at `/pro/brightspace-mcp-pro.tgz`, and `/pro/activate`
 shows the install and activation commands after checkout.

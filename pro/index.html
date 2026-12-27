@@ -108,8 +108,8 @@
   <section id="waitlist">
     <div class="sec-head"><div><p class="eyebrow">updates</p><h2>Get Pro news by email</h2><p class="sub" id="waitlist-note">Leave your email and we'll email you about Pro updates. No payment now.</p></div></div>
     <p class="note" id="checkout-unavailable" hidden>Checkout isn't open yet. Join the early-access list and we'll email you when passes go on sale.</p>
-    <form name="pro-waitlist" method="POST" action="/pro/thanks/" data-netlify="true" netlify-honeypot="company" class="waitlist">
-      <input type="hidden" name="form-name" value="pro-waitlist">
+    <form name="pro-waitlist" method="POST" action="/api/contact" class="waitlist">
+      <input type="hidden" name="form" value="pro-waitlist">
       <p class="hp"><label>Leave this empty <input name="company" tabindex="-1" autocomplete="off"></label></p>
       <label>Email<input type="email" name="email" required autocomplete="email"></label>
       <label>Your school platform

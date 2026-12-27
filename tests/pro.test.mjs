@@ -257,7 +257,8 @@ test("site copy, redirects and waitlist form", () => {
   assert.doesNotMatch(toml, /from = "\/api\/\*"/);
   const pro = readFileSync(new URL("../pro/index.html", import.meta.url), "utf8");
   assert.match(pro, /name="pro-waitlist"/);
-  assert.match(pro, /data-netlify="true"/);
+  assert.match(pro, /<form name="pro-waitlist" method="POST" action="\/api\/contact"/);
+  assert.doesNotMatch(pro, /data-netlify/);
   assert.match(pro, /\$4 CAD/);
   assert.match(pro, /\$9 CAD/);
   assert.doesNotMatch(pro, /\$19 CAD/);
@@ -321,8 +322,8 @@ test("every kept page uses the paper-and-ink design, shared navbar and footer", 
   }
   const contact = readFileSync(new URL("contact/index.html", root), "utf8");
   assert.match(contact, /name="contact"/);
-  assert.match(contact, /data-netlify="true"/);
-  assert.match(contact, /action="\/contact\/sent\/"/);
+  assert.match(contact, /action="\/api\/contact"/);
+  assert.doesNotMatch(contact, /data-netlify/);
 });
 
 test("no dead internal links, removed pages, old prices or stale branding anywhere", async () => {
@@ -556,4 +557,139 @@ test("security headers file and Cloudflare Pages config are in place", () => {
   assert.match(wrangler, /pages_build_output_dir = "\."/);
   assert.match(wrangler, /compatibility_flags = \["nodejs_compat"\]/);
   assert.ok(readFileSync(new URL("../netlify.toml", import.meta.url), "utf8").includes('publish = "."'));
+});
+
+// ---- Contact form and Pro waitlist on Cloudflare Pages (no Netlify Forms) ----
+const contactFn = await import("../functions/api/contact.js");
+
+function contactPost(fields, { json = false, env = {} } = {}) {
+  const headers = json
+    ? { "content-type": "application/json", accept: "application/json" }
+    : { "content-type": "application/x-www-form-urlencoded", accept: "text/html" };
+  return contactFn.onRequest({
+    env,
+    request: new Request("https://student-mcp-hub.pages.dev/api/contact", {
+      method: "POST",
+      headers,
+      body: json ? JSON.stringify(fields) : new URLSearchParams(fields).toString(),
+    }),
+  });
+}
+
+test("no page still relies on Netlify Forms", async () => {
+  const { readdirSync, statSync } = await import("node:fs");
+  const walk = (dir) => readdirSync(dir).flatMap((n) => {
+    if ([".git", "node_modules"].includes(n)) return [];
+    const isDir = statSync(new URL(n, dir)).isDirectory();
+    const u = new URL(n + (isDir ? "/" : ""), dir);
+    return isDir ? walk(u) : /\.html$/.test(n) ? [u] : [];
+  });
+  for (const f of walk(root)) assert.doesNotMatch(readFileSync(f, "utf8"), /data-netlify|netlify-honeypot/, f.pathname);
+});
+
+test("contact form without a webhook says it was not sent and offers a GitHub fallback", async () => {
+  const res = await contactPost({ form: "contact", email: "sam@example.com", topic: "Bug or question", message: "Setup <fails> on Windows" });
+  assert.equal(res.status, 200);
+  assert.match(res.headers.get("content-type"), /text\/html/);
+  const html = await res.text();
+  assert.match(html, /Not sent/);
+  assert.doesNotMatch(html, /Message <em>sent/);
+  assert.match(html, /github\.com\/AnonymousOnyx22\/student-mcp-site\/issues\/new\?/);
+  assert.match(html, /Setup &lt;fails&gt; on Windows/);
+  assert.doesNotMatch(html, /Setup <fails>/);
+  assert.match(html, /href="\/hub\.css"/);
+  assert.match(html, /<body class="hub">/);
+});
+
+test("waitlist without a webhook is not told it joined the list", async () => {
+  const res = await contactPost({ form: "pro-waitlist", email: "sam@example.com", lms: "Canvas", plan: "year" });
+  assert.equal(res.status, 200);
+  const html = await res.text();
+  assert.match(html, /Not on the list/);
+  assert.match(html, /Canvas/);
+});
+
+test("contact form forwards to CONTACT_WEBHOOK_URL and redirects to the thank-you page", async () => {
+  const calls = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init) => { calls.push({ url: String(url), body: JSON.parse(init.body) }); return new Response("ok", { status: 200 }); };
+  try {
+    const res = await contactPost({ form: "contact", email: "sam@example.com", topic: "Pro pass or payment", message: "Where is my key?" }, { env: { CONTACT_WEBHOOK_URL: "https://hooks.example.com/contact" } });
+    assert.equal(res.status, 303);
+    assert.equal(new URL(res.headers.get("location")).pathname, "/contact/sent/");
+    const wl = await contactPost({ form: "pro-waitlist", email: "lee@example.com", lms: "Moodle", plan: "semester" }, { env: { CONTACT_WEBHOOK_URL: "https://hooks.example.com/contact" } });
+    assert.equal(wl.status, 303);
+    assert.equal(new URL(wl.headers.get("location")).pathname, "/pro/thanks/");
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+  assert.equal(calls.length, 2);
+  assert.equal(calls[0].url, "https://hooks.example.com/contact");
+  assert.deepEqual([calls[0].body.form, calls[0].body.email, calls[0].body.topic, calls[0].body.message], ["contact", "sam@example.com", "Pro pass or payment", "Where is my key?"]);
+  assert.deepEqual([calls[1].body.form, calls[1].body.lms, calls[1].body.plan], ["pro-waitlist", "Moodle", "semester"]);
+});
+
+test("a failing webhook never claims the message was sent", async () => {
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response("nope", { status: 500 });
+  try {
+    const res = await contactPost({ form: "contact", email: "sam@example.com", message: "Hello" }, { env: { CONTACT_WEBHOOK_URL: "https://hooks.example.com/contact" } });
+    assert.equal(res.status, 502);
+    assert.match(await res.text(), /Not sent/);
+    const j = await contactPost({ form: "contact", email: "sam@example.com", message: "Hello" }, { json: true, env: { CONTACT_WEBHOOK_URL: "https://hooks.example.com/contact" } });
+    assert.equal(j.status, 502);
+    assert.equal((await j.json()).delivered, false);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
+test("contact form validates email and message", async () => {
+  for (const fields of [
+    { form: "contact", email: "", message: "Hi" },
+    { form: "contact", email: "not-an-email", message: "Hi" },
+    { form: "contact", email: "sam@example.com", message: "   " },
+    { form: "contact", email: "sam@example.com", message: "x".repeat(5001) },
+  ]) {
+    const res = await contactPost(fields, { json: true });
+    assert.equal(res.status, 400, JSON.stringify(fields).slice(0, 80));
+    assert.equal((await res.json()).ok, false);
+  }
+  const html = await contactPost({ form: "contact", email: "bad", message: "Hi" });
+  assert.equal(html.status, 400);
+  assert.match(await html.text(), /href="\/contact\/"/);
+});
+
+test("honeypot submissions are not forwarded, and JSON clients get delivered:false without a webhook", async () => {
+  const realFetch = globalThis.fetch;
+  let called = 0;
+  globalThis.fetch = async () => { called++; return new Response("ok"); };
+  try {
+    const bot = await contactPost({ form: "contact", email: "bot@example.com", message: "spam", company: "Acme" }, { env: { CONTACT_WEBHOOK_URL: "https://hooks.example.com/contact" } });
+    assert.equal(bot.status, 303);
+    assert.equal(called, 0);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+  const j = await contactPost({ form: "contact", email: "sam@example.com", message: "Hello" }, { json: true });
+  assert.equal(j.status, 200);
+  const body = await j.json();
+  assert.equal(body.delivered, false);
+  assert.match(body.fallback.issue, /issues\/new/);
+});
+
+test("GET /api/contact goes to /contact/ and other methods are rejected", async () => {
+  const get = await contactFn.onRequest({ env: {}, request: new Request("https://student-mcp-hub.pages.dev/api/contact") });
+  assert.equal(get.status, 303);
+  assert.equal(new URL(get.headers.get("location")).pathname, "/contact/");
+  const put = await contactFn.onRequest({ env: {}, request: new Request("https://student-mcp-hub.pages.dev/api/contact", { method: "PUT" }) });
+  assert.equal(put.status, 405);
+});
+
+test("the hosted Pro package includes the multi-LMS adapters", async () => {
+  const { execFileSync } = await import("node:child_process");
+  const list = execFileSync("tar", ["tzf", new URL("pro/brightspace-mcp-pro.tgz", root).pathname], { encoding: "utf8" });
+  assert.match(list, /package\/build\/pro\/lms-adapters\.js/);
+  const { statSync } = await import("node:fs");
+  assert.ok(statSync(new URL("pro/brightspace-mcp-pro.tgz", root)).size < 2 * 1024 * 1024);
 });
