@@ -91,10 +91,16 @@
 <script>document.documentElement.classList.add("js")</script>
 </head>
 <body class="hub">
+<div class="pass-bar">
+  <div class="wrap pass-bar-in">
+    <p><span class="pass-bar-tag">Pro</span> <strong>$4 CAD Semester Pass</strong> (4 months) or <strong>$9 CAD Full-Year Pass</strong> (12 months). One-time payment, no subscription.</p>
+    <a href="/pro/#passes" data-track="pro_click" data-track-label="top_bar">See the passes</a>
+  </div>
+</div>
 <header class="nav">
   <div class="wrap nav-in">
     <a class="brand" href="/"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Student MCP</a>
-    <nav aria-label="Main"><a href="/#setup">Set up</a><a href="/more-mcps/">All 14 tools</a><a href="/pro/">Pro</a><a class="cta" href="/#setup">Get started free</a></nav>
+    <nav aria-label="Main"><a href="/#setup">Set up</a><a href="/more-mcps/">All 14 tools</a><a href="/pro/">Pro</a><a class="cta pass-cta" href="/pro/#passes" data-track="pro_click" data-track-label="nav_pass">$4 CAD Semester Pass</a><a class="cta" href="/#setup">Get started free</a></nav>
   </div>
 </header>
 <main>
@@ -108,6 +114,11 @@
         <a class="btn primary" href="#setup">Set it up (about a minute)</a>
         <a class="btn" href="#tools">See all 14 tools</a>
       </div>
+      <a class="hero-pass" href="/pro/#passes" data-track="pro_click" data-track-label="home_hero_pass">
+        <span class="pass-badge">One-time payment · No subscription</span>
+        <span class="hero-pass-text"><strong>Pro passes:</strong> $4 CAD Semester Pass (4 months) or $9 CAD Full-Year Pass (12 months).</span>
+        <span class="hero-pass-go" aria-hidden="true">See the passes →</span>
+      </a>
       <ul class="trust"><li>100% free</li><li>Open source</li><li>Read-only</li><li>No account</li><li>No password stored</li></ul>
     </div>
     <div class="hero-side">
@@ -126,6 +137,19 @@
       </div>
     </div>
   </div>
+
+  <section id="one-time-passes" class="pass-banner" aria-labelledby="one-time-passes-title">
+    <div class="pass-banner-copy">
+      <p class="eyebrow">optional pro · one-time passes</p>
+      <h2 id="one-time-passes-title">Pay once for Pro. No subscription.</h2>
+      <p>All 14 tools stay free. Pro is optional and adds quiet, zero-token upgrades: a live calendar that drops submitted work, course files sorted into clean folders, and staying signed in. Pick a semester or the full year. Each pass is a single payment and ends on its own, with nothing to cancel.</p>
+      <a class="btn primary" href="/pro/#passes" data-track="pro_click" data-track-label="home_pass_banner">See the one-time passes</a>
+    </div>
+    <div class="pass-banner-prices">
+      <a class="pass-tile" href="/pro/#passes" data-track="pro_click" data-track-label="home_pass_banner_semester"><span class="pass-badge">One-time payment · No subscription</span><b>$4 CAD</b><strong>Semester Pass</strong><span>4 months</span></a>
+      <a class="pass-tile" href="/pro/#passes" data-track="pro_click" data-track-label="home_pass_banner_year"><span class="pass-badge">One-time payment · No subscription</span><b>$9 CAD</b><strong>Full-Year Pass</strong><span>12 months · best value</span></a>
+    </div>
+  </section>
 
   <section id="setup" class="setup-section">
     <div class="sec-head"><div>
@@ -205,14 +229,16 @@
         <a class="btn" href="#tools">Pick your tools</a>
       </div>
       <div class="plan plan-pro">
+        <span class="pass-badge">One-time payment · No subscription</span>
         <h3>Semester Pass</h3><p class="price">$4 CAD <small>one-time · 4 months · about a cup of coffee</small></p>
         <ul><li>Everything in Free</li><li>Live auto-syncing <code>webcal://</code> calendar that drops submitted work</li><li>Auto-sorted local course files (PDFs, slides, handouts)</li><li>Stay signed in and keep your MCP configured</li><li>Opt-in-only reminders, off by default</li></ul>
-        <a class="btn primary" href="/pro/#passes" data-track="pro_click" data-track-label="home_semester">See Pro</a>
+        <form method="POST" action="/api/checkout"><input type="hidden" name="plan" value="semester"><button class="btn primary" type="submit" data-track="pro_click" data-track-label="home_semester">Buy Semester Pass · $4 CAD</button></form>
       </div>
       <div class="plan">
+        <span class="pass-badge">One-time payment · No subscription</span>
         <h3>Full-Year Pass</h3><p class="price">$9 CAD <small>one-time · 12 months · best value</small></p>
         <ul><li>Everything in the Semester Pass</li><li>Covers fall, winter and summer</li><li>One payment, no subscription, nothing to cancel</li></ul>
-        <a class="btn" href="/pro/#passes" data-track="pro_click" data-track-label="home_year">See Pro</a>
+        <form method="POST" action="/api/checkout"><input type="hidden" name="plan" value="year"><button class="btn primary" type="submit" data-track="pro_click" data-track-label="home_year">Buy Full-Year Pass · $9 CAD</button></form>
       </div>
     </div>
   <div class="cmp-wrap">
@@ -255,12 +281,13 @@
 
   <div class="final">
     <h2>Next deadline? Just ask.</h2>
-    <div class="cta-row"><a class="btn primary" href="#setup">Set it up</a><a class="btn" href="/more-mcps/">All 14 tools</a></div>
+    <div class="cta-row"><a class="btn primary" href="#setup">Set it up</a><a class="btn" href="/more-mcps/">All 14 tools</a><a class="btn" href="/pro/#passes" data-track="pro_click" data-track-label="home_final_pass">Pro: $4 CAD semester, one-time</a></div>
   </div>
 </div>
 </main>
 <footer>
   <div class="wrap">
+    <p class="foot-pass">Optional Pro is a one-time pass: <a href="/pro/#passes">$4 CAD Semester Pass</a> (4 months) or <a href="/pro/#passes">$9 CAD Full-Year Pass</a> (12 months). No subscription, no auto-renewal. The 14 tools stay free.</p>
     <p><strong>Student MCP</strong>, built by AnonymousOnyx22, a student developer. Not affiliated with D2L, Instructure, Moodle or Google.
     · <a href="/">Home</a> · <a href="/more-mcps/">All 14 tools</a> · <a href="/pro/">Pro</a> · <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="https://github.com/AnonymousOnyx22/student-mcp-site">GitHub</a></p>
   </div>

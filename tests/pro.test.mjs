@@ -149,11 +149,11 @@ test("plan amounts are $4 CAD semester and $9 CAD full year", () => {
   assert.equal(PLANS.year.currency, "cad");
 });
 
-test("without Stripe, checkout sends students to the waitlist and status says waitlist", async () => {
+test("without Stripe, checkout sends students back to the passes and status says waitlist", async () => {
   delete process.env.STRIPE_SECRET_KEY;
   const res = await post("/api/checkout", { plan: "year" });
   assert.equal(res.status, 303);
-  assert.equal(res.headers.get("location"), "https://student-mcp-hub.netlify.app/pro/?checkout=unavailable&plan=year#waitlist");
+  assert.equal(res.headers.get("location"), "https://student-mcp-hub.netlify.app/pro/?checkout=unavailable&plan=year#passes");
   assert.equal(stripe.calls.length, 0);
   const status = await (await handler(new Request("https://student-mcp-hub.netlify.app/api/pro-status"))).json();
   assert.equal(status.checkoutEnabled, false);
@@ -251,13 +251,14 @@ test("analytics accepts known events and ignores the rest", async () => {
   assert.equal(bad.status, 204);
 });
 
-test("site copy, redirects and waitlist form", () => {
+test("site copy, redirects and pass checkout forms", () => {
   const toml = readFileSync(new URL("../netlify.toml", import.meta.url), "utf8");
   assert.doesNotMatch(toml, /from = "\/pro"/);
   assert.doesNotMatch(toml, /from = "\/api\/\*"/);
   const pro = readFileSync(new URL("../pro/index.html", import.meta.url), "utf8");
-  assert.match(pro, /name="pro-waitlist"/);
-  assert.match(pro, /<form name="pro-waitlist" method="POST" action="\/api\/contact"/);
+  assert.equal((pro.match(/<form method="POST" action="\/api\/checkout"/g) || []).length, 2);
+  assert.match(pro, /Buy Semester Pass · \$4 CAD/);
+  assert.match(pro, /Buy Full-Year Pass · \$9 CAD/);
   assert.doesNotMatch(pro, /data-netlify/);
   assert.match(pro, /\$4 CAD/);
   assert.match(pro, /\$9 CAD/);
@@ -692,4 +693,62 @@ test("the hosted Pro package includes the multi-LMS adapters", async () => {
   assert.match(list, /package\/build\/pro\/lms-adapters\.js/);
   const { statSync } = await import("node:fs");
   assert.ok(statSync(new URL("pro/brightspace-mcp-pro.tgz", root)).size < 2 * 1024 * 1024);
+});
+
+// ---- One-time pass promotion, and the removed email list / key lookup sections ----
+const ALL_PAGES = [...KEPT_PAGES];
+
+test("the email signup and Already have a key sections are gone from every page", async () => {
+  const { readdirSync, statSync } = await import("node:fs");
+  const walk = (dir) => readdirSync(dir).flatMap((n) => {
+    if ([".git", "node_modules", ".netlify", ".wrangler"].includes(n)) return [];
+    const u = new URL(n, dir);
+    return statSync(u).isDirectory() ? walk(new URL(n + "/", dir)) : /\.(html|js|mjs|txt|xml|md)$/.test(n) ? [u] : [];
+  });
+  for (const f of walk(root)) {
+    if (f.pathname.includes("/tests/")) continue;
+    const text = readFileSync(f, "utf8");
+    assert.doesNotMatch(text, /#waitlist|Get Pro (news )?by email|Already have a key|id="manage"|data-waitlist-cta/i, f.pathname);
+    if (f.pathname.endsWith(".html")) assert.doesNotMatch(text, /early-access list|Get early access/i, f.pathname);
+  }
+  const pro = readFileSync(new URL("pro/index.html", root), "utf8");
+  assert.doesNotMatch(pro, /pro-waitlist|\/api\/manage|id="waitlist"/);
+  const contact = readFileSync(new URL("contact/index.html", root), "utf8");
+  assert.match(contact, /<form name="contact" method="POST" action="\/api\/contact"/);
+});
+
+test("every page advertises the one-time passes in the top bar, nav and footer", () => {
+  for (const f of ALL_PAGES) {
+    const html = readFileSync(new URL(f, root), "utf8");
+    assert.match(html, /<div class="pass-bar">[\s\S]*\$4 CAD Semester Pass[\s\S]*\$9 CAD Full-Year Pass[\s\S]*One-time payment, no subscription[\s\S]*href="\/pro\/#passes"/, f);
+    assert.match(html, /<a class="cta pass-cta" href="\/pro\/#passes"[^>]*>\$4 CAD Semester Pass<\/a>/, f);
+    assert.match(html, /<p class="foot-pass">[\s\S]*\$4 CAD Semester Pass[\s\S]*\$9 CAD Full-Year Pass[\s\S]*No subscription, no auto-renewal/, f);
+  }
+});
+
+test("home, Pro and more-mcps pages lead with the one-time passes", () => {
+  const home = readFileSync(new URL("index.html", root), "utf8");
+  assert.match(home, /class="hero-pass" href="\/pro\/#passes"/);
+  assert.match(home, /<section id="one-time-passes" class="pass-banner"/);
+  assert.ok(home.indexOf('id="one-time-passes"') < home.indexOf('id="setup"'), "home pass banner comes before setup");
+  assert.match(home, /<form method="POST" action="\/api\/checkout"><input type="hidden" name="plan" value="semester">/);
+  assert.match(home, /<form method="POST" action="\/api\/checkout"><input type="hidden" name="plan" value="year">/);
+
+  const pro = readFileSync(new URL("pro/index.html", root), "utf8");
+  assert.ok(pro.indexOf('id="passes"') < pro.indexOf('id="compare-plans"'), "passes lead the Pro page");
+  assert.ok(pro.indexOf('id="passes"') < pro.indexOf('id="features"'), "passes come before features");
+  assert.equal((pro.match(/One-time payment · No subscription<\/span>/g) || []).length >= 2, true);
+  assert.doesNotMatch(pro, /data-checkout hidden/);
+  assert.match(pro, /id="checkout-unavailable" hidden/);
+
+  const more = readFileSync(new URL("more-mcps/index.html", root), "utf8");
+  assert.match(more, /<section id="pro-callout" class="pass-banner"/);
+  assert.ok(more.indexOf('id="pro-callout"') < more.indexOf('id="school"'), "more-mcps callout comes before the tool list");
+  assert.match(more, /\$4 CAD/);
+  assert.match(more, /\$9 CAD/);
+  assert.match(more, /One-time payment · No subscription/);
+
+  for (const html of [home, pro, more]) {
+    assert.doesNotMatch(html, /Three steps, then you just ask|By the numbers|Study tools \(no school login\)/);
+  }
 });

@@ -20,10 +20,16 @@
 <link rel="stylesheet" href="/hub.css">
 </head>
 <body class="hub">
+<div class="pass-bar">
+  <div class="wrap pass-bar-in">
+    <p><span class="pass-bar-tag">Pro</span> <strong>$4 CAD Semester Pass</strong> (4 months) or <strong>$9 CAD Full-Year Pass</strong> (12 months). One-time payment, no subscription.</p>
+    <a href="/pro/#passes" data-track="pro_click" data-track-label="top_bar">See the passes</a>
+  </div>
+</div>
 <header class="nav">
   <div class="wrap nav-in">
     <a class="brand" href="/"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Student MCP</a>
-    <nav aria-label="Main"><a href="/#setup">Set up</a><a href="/more-mcps/">All 14 tools</a><a href="/pro/" aria-current="page">Pro</a><a class="cta" href="/#setup">Get started free</a></nav>
+    <nav aria-label="Main"><a href="/#setup">Set up</a><a href="/more-mcps/">All 14 tools</a><a href="/pro/" aria-current="page">Pro</a><a class="cta pass-cta" href="/pro/#passes" data-track="pro_click" data-track-label="nav_pass">$4 CAD Semester Pass</a><a class="cta" href="/#setup">Get started free</a></nav>
   </div>
 </header>
 <main>
@@ -34,11 +40,33 @@
     <h1>The tools are free. <em>Pro</em> adds quiet upgrades that stay out of your way.</h1>
     <p class="lede">All 14 tools (Brightspace, Canvas, Moodle, Google Classroom and ten study tools) are free, open source and read-only. Pro is an optional one-time pass with quiet, zero-token, zero-nag upgrades: a live calendar that drops submitted work, course files sorted into clean folders, and a background check that keeps you signed in and your MCP configured. It uses none of your AI tokens, and it never notifies you unless you turn reminders on.</p>
     <div class="cta-row">
-      <a class="btn primary" href="#passes" data-track="pro_click" data-track-label="hero_waitlist">See the passes</a>
+      <a class="btn primary" href="#passes" data-track="pro_click" data-track-label="hero_passes">See the passes</a>
       <a class="btn" href="/more-mcps/">Get the free tools</a>
     </div>
     <ul class="trust"><li>Free tools stay free</li><li>One-time payment</li><li>No subscription</li><li>No account needed for the free tools</li></ul>
   </div>
+
+  <section id="passes">
+    <div class="sec-head"><div><p class="eyebrow">one-time passes</p><h2>Two one-time passes. No subscription.</h2><p class="sub">Pay once for the semester or the full year. There is no monthly billing, no auto-renewal and nothing to cancel. Checkout is handled by Stripe.</p></div></div>
+    <p class="note pass-unavailable" id="checkout-unavailable" hidden>Checkout isn't available right now, so no payment was taken. Please try again later, or use the <a href="/contact/">contact form</a> if it keeps happening.</p>
+    <div class="plans two">
+      <div class="plan plan-pro">
+        <span class="pass-badge">One-time payment · No subscription</span>
+        <h3>Semester Pass</h3>
+        <p class="price">$4 CAD <small>one-time · 4 months · about a cup of coffee</small></p>
+        <ul><li>Everything in Free</li><li>Live auto-syncing <code>webcal://</code> calendar</li><li>Auto-sorted course files, stay signed in, keep your MCP configured</li><li>Opt-in-only reminders, off by default</li><li>Valid for 4 months from purchase</li></ul>
+        <form method="POST" action="/api/checkout"><input type="hidden" name="plan" value="semester"><button class="btn primary" type="submit" data-track="pro_click" data-track-label="semester">Buy Semester Pass · $4 CAD</button></form>
+      </div>
+      <div class="plan">
+        <span class="pass-badge">One-time payment · No subscription</span>
+        <h3>Full-Year Pass</h3>
+        <p class="price">$9 CAD <small>one-time · 12 months · best value</small></p>
+        <ul><li>Everything in the Semester Pass</li><li>Covers fall, winter and summer</li><li>Priority fixes and updates all year</li><li>Valid for 12 months from purchase</li></ul>
+        <form method="POST" action="/api/checkout"><input type="hidden" name="plan" value="year"><button class="btn primary" type="submit" data-track="pro_click" data-track-label="year">Buy Full-Year Pass · $9 CAD</button></form>
+      </div>
+    </div>
+    <p class="note">Your Pro key is shown on the page Stripe sends you back to. Both passes work with Brightspace, Canvas, Moodle and Google Classroom.</p>
+  </section>
 
   <section id="compare-plans">
     <div class="sec-head"><div><p class="eyebrow">free vs pro</p><h2>Exactly what's in Free, and what Pro adds</h2><p class="sub">Free is $0 forever. Pro is $4 CAD for a semester (4 months, about a cup of coffee) or $9 CAD for a year (12 months). One-time payment, no recurring subscription.</p></div></div>
@@ -81,68 +109,11 @@
     </div>
   </section>
 
-  <section id="passes">
-    <div class="sec-head"><div><p class="eyebrow">pricing</p><h2>One-time passes</h2><p class="sub">Pay once for the term or the year. No monthly billing and nothing to cancel.</p></div></div>
-    <div class="plans two">
-      <div class="plan plan-pro">
-        <h3>Semester Pass</h3>
-        <p class="price">$4 CAD <small>one-time · 4 months · about a cup of coffee</small></p>
-        <ul><li>Everything in Free</li><li>Live auto-syncing <code>webcal://</code> calendar</li><li>Auto-sorted course files, stay signed in, keep your MCP configured</li><li>Opt-in-only reminders, off by default</li><li>Valid for 4 months from purchase</li></ul>
-        <div data-checkout hidden>
-          <form method="POST" action="/api/checkout"><input type="hidden" name="plan" value="semester"><button class="btn primary" type="submit">Buy Semester Pass · $4 CAD</button></form>
-        </div>
-        <a class="btn primary" href="#waitlist" data-waitlist-cta data-track="pro_click" data-track-label="semester">Get early access</a>
-      </div>
-      <div class="plan">
-        <h3>Full-Year Pass</h3>
-        <p class="price">$9 CAD <small>one-time · 12 months · best value</small></p>
-        <ul><li>Everything in the Semester Pass</li><li>Covers fall, winter and summer</li><li>Priority fixes and updates all year</li><li>Valid for 12 months from purchase</li></ul>
-        <div data-checkout hidden>
-          <form method="POST" action="/api/checkout"><input type="hidden" name="plan" value="year"><button class="btn primary" type="submit">Buy Full-Year Pass · $9 CAD</button></form>
-        </div>
-        <a class="btn" href="#waitlist" data-waitlist-cta data-track="pro_click" data-track-label="year">Get early access</a>
-      </div>
-    </div>
-  </section>
-
-  <section id="waitlist">
-    <div class="sec-head"><div><p class="eyebrow">updates</p><h2>Get Pro news by email</h2><p class="sub" id="waitlist-note">Leave your email and we'll email you about Pro updates. No payment now.</p></div></div>
-    <p class="note" id="checkout-unavailable" hidden>Checkout isn't open yet. Join the early-access list and we'll email you when passes go on sale.</p>
-    <form name="pro-waitlist" method="POST" action="/api/contact" class="waitlist">
-      <input type="hidden" name="form" value="pro-waitlist">
-      <p class="hp"><label>Leave this empty <input name="company" tabindex="-1" autocomplete="off"></label></p>
-      <label>Email<input type="email" name="email" required autocomplete="email"></label>
-      <label>Your school platform
-        <select name="lms">
-          <option>Brightspace</option>
-          <option>Canvas</option>
-          <option>Moodle</option>
-          <option>Google Classroom</option>
-          <option>Other / not sure</option>
-        </select>
-      </label>
-      <label>Pass you're interested in
-        <select name="plan">
-          <option value="semester">Semester Pass ($4 CAD, 4 months)</option>
-          <option value="year">Full-Year Pass ($9 CAD, 12 months)</option>
-          <option value="unsure">Not sure yet</option>
-        </select>
-      </label>
-      <button class="btn primary" type="submit">Join the early-access list</button>
-    </form>
-    <p class="note">We only use your email to tell you about Pro. See the <a href="/privacy/">privacy policy</a>.</p>
-  </section>
-
-  <section id="manage">
-    <div class="sec-head"><div><p class="eyebrow">your pass</p><h2>Already have a key?</h2><p class="sub">Paste your key to see which pass you have and when it ends. Passes are one-time, so there is nothing to cancel.</p></div></div>
-    <form method="POST" action="/api/manage" class="waitlist"><label>Your key<input name="key" required placeholder="bmp_..." autocomplete="off"></label><button class="btn" type="submit">Check my pass</button></form>
-  </section>
-
   <section>
     <div class="sec-head"><div><p class="eyebrow">questions</p><h2>Things people ask</h2></div></div>
     <details><summary>Do the free tools stop working without Pro?</summary><p>No. All 14 local MCP servers stay 100% free, open source and read-only, with no account and no key.</p></details>
     <details><summary>Is Pro a subscription?</summary><p>No. The Semester Pass ($4 CAD, 4 months) and Full-Year Pass ($9 CAD, 12 months) are one-time payments.</p></details>
-    <details><summary>Do I need an account?</summary><p>The free tools need no account with us. You still sign in to your school the normal way, because your courses are private. The early-access list only asks for an email.</p></details>
+    <details><summary>Do I need an account?</summary><p>The free tools need no account with us. You still sign in to your school the normal way, because your courses are private. Buying a pass doesn't create an account with us either. Stripe handles the payment.</p></details>
     <details><summary>Will Pro send me notifications?</summary><p>Only if you turn them on. Reminders are off by default. If you want them, you can send them to a Discord webhook, ntfy or email. Everything else Pro does happens quietly in the background.</p></details>
     <details><summary>Does Pro use my AI tokens?</summary><p>No. Calendar sync, course-file sorting and the sign-in check are plain background code. They don't call an AI model or use your tokens.</p></details>
     <details><summary>Can it change anything at my school?</summary><p>No. The tools are read-only. They can't submit, post or change anything.</p></details>
@@ -151,6 +122,7 @@
 </main>
 <footer>
   <div class="wrap">
+    <p class="foot-pass">Optional Pro is a one-time pass: <a href="/pro/#passes">$4 CAD Semester Pass</a> (4 months) or <a href="/pro/#passes">$9 CAD Full-Year Pass</a> (12 months). No subscription, no auto-renewal. The 14 tools stay free.</p>
     <p><strong>Student MCP</strong>, built by AnonymousOnyx22, a student developer. Not affiliated with D2L, Instructure, Moodle or Google.
     · <a href="/">Home</a> · <a href="/more-mcps/">All 14 tools</a> · <a href="/pro/">Pro</a> · <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="https://github.com/AnonymousOnyx22/student-mcp-site">GitHub</a></p>
   </div>
@@ -160,21 +132,10 @@
 <script src="/analytics.js" defer></script>
 <script>
 (function () {
-  var params = new URLSearchParams(location.search);
-  if (params.get("checkout") === "unavailable") {
+  if (new URLSearchParams(location.search).get("checkout") === "unavailable") {
     var note = document.getElementById("checkout-unavailable");
     if (note) note.hidden = false;
-    var plan = params.get("plan");
-    var sel = document.querySelector("#waitlist select[name=plan]");
-    if (sel && (plan === "semester" || plan === "year")) sel.value = plan;
   }
-  fetch("/api/pro-status", { headers: { accept: "application/json" } }).then(function (r) { return r.ok ? r.json() : null; }).then(function (s) {
-    if (!s || !s.checkoutEnabled) return;
-    document.querySelectorAll("[data-checkout]").forEach(function (el) { el.hidden = false; });
-    document.querySelectorAll("[data-waitlist-cta]").forEach(function (el) { el.hidden = true; });
-    var note = document.getElementById("waitlist-note");
-    if (note) note.textContent = "Not ready to buy? Leave your email and we'll send Pro news. No payment now.";
-  }).catch(function () {});
 })();
 </script>
 </body>

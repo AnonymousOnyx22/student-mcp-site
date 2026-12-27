@@ -6,8 +6,8 @@
 // active while the payment is paid, not refunded, and now < expiresAt
 // (4 months for the Semester Pass, 12 months for the Full-Year Pass).
 //
-// Without STRIPE_SECRET_KEY the site runs in waitlist mode: /pro/ shows the
-// Netlify Forms early-access list and /api/checkout sends people back to it.
+// Without STRIPE_SECRET_KEY, /api/checkout sends buyers back to /pro/?checkout=unavailable#passes,
+// where the page says checkout is unavailable.
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 // Cloudflare Pages passes its bindings and secrets as context.env on every
@@ -191,10 +191,16 @@ function page(title, body, status = 200) {
 <script>document.documentElement.classList.add("js")</script>
 </head>
 <body class="hub">
+<div class="pass-bar">
+  <div class="wrap pass-bar-in">
+    <p><span class="pass-bar-tag">Pro</span> <strong>$4 CAD Semester Pass</strong> (4 months) or <strong>$9 CAD Full-Year Pass</strong> (12 months). One-time payment, no subscription.</p>
+    <a href="/pro/#passes" data-track="pro_click" data-track-label="top_bar">See the passes</a>
+  </div>
+</div>
 <header class="nav">
   <div class="wrap nav-in">
     <a class="brand" href="/"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Student MCP</a>
-    <nav aria-label="Main"><a href="/#setup">Set up</a><a href="/more-mcps/">All 14 tools</a><a href="/pro/" aria-current="page">Pro</a><a class="cta" href="/#setup">Get started free</a></nav>
+    <nav aria-label="Main"><a href="/#setup">Set up</a><a href="/more-mcps/">All 14 tools</a><a href="/pro/" aria-current="page">Pro</a><a class="cta pass-cta" href="/pro/#passes" data-track="pro_click" data-track-label="nav_pass">$4 CAD Semester Pass</a><a class="cta" href="/#setup">Get started free</a></nav>
   </div>
 </header>
 <main>
@@ -207,6 +213,7 @@ ${body}
 </main>
 <footer>
   <div class="wrap">
+    <p class="foot-pass">Optional Pro is a one-time pass: <a href="/pro/#passes">$4 CAD Semester Pass</a> (4 months) or <a href="/pro/#passes">$9 CAD Full-Year Pass</a> (12 months). No subscription, no auto-renewal. The 14 tools stay free.</p>
     <p><strong>Student MCP</strong>, built by AnonymousOnyx22, a student developer. Not affiliated with D2L, Instructure, Moodle or Google.
     · <a href="/">Home</a> · <a href="/more-mcps/">All 14 tools</a> · <a href="/pro/">Pro</a> · <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="https://github.com/AnonymousOnyx22/student-mcp-site">GitHub</a></p>
   </div>
@@ -289,7 +296,7 @@ async function configuredPriceMatches(plan) {
 export async function checkout(req) {
   const body = await readBody(req);
   const plan = PLANS[String(body.plan ?? "semester")] ?? PLANS.semester;
-  if (!checkoutEnabled()) return redirect(`${publicUrl()}/pro/?checkout=unavailable&plan=${plan.id}#waitlist`);
+  if (!checkoutEnabled()) return redirect(`${publicUrl()}/pro/?checkout=unavailable&plan=${plan.id}#passes`);
   const lineItem = (await configuredPriceMatches(plan))
     ? { price: env(plan.priceEnv), quantity: 1 }
     : {
@@ -315,7 +322,7 @@ export async function checkout(req) {
     }, { stripeVersion: CHECKOUT_STRIPE_VERSION });
     return redirect(session.url);
   } catch (error) {
-    return problem("Checkout isn't available", `${esc(error.message)} You can join the <a href="/pro/#waitlist">early-access list</a> instead.`, 503);
+    return problem("Checkout isn't available", `${esc(error.message)} Please try again later, or use the <a href="/contact/">contact form</a>.`, 503);
   }
 }
 
