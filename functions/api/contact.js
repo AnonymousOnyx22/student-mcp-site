@@ -48,14 +48,14 @@ function page({ title, kicker, heading, lede, body = "", status = 200 }) {
 <body class="hub">
 <div class="pass-bar">
   <div class="wrap pass-bar-in">
-    <p><span class="pass-bar-tag">Pro</span> <strong>$4 CAD Semester Pass</strong> (4 months) or <strong>$9 CAD Full-Year Pass</strong> (12 months). One-time payment, no subscription.</p>
+    <p><span class="pass-bar-tag">Pro</span> <strong>$4 CAD Semester Pass</strong><span class="pass-bar-more"> (4 months) or <strong>$9 CAD Full-Year Pass</strong> (12 months). One-time payment, no subscription.</span></p>
     <a href="/pro/#passes" data-track="pro_click" data-track-label="top_bar">See the passes</a>
   </div>
 </div>
 <header class="nav">
   <div class="wrap nav-in">
     <a class="brand" href="/"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Student MCP</a>
-    <nav aria-label="Main"><a href="/#setup">Set up</a><a href="/more-mcps/">All 14 tools</a><a href="/pro/">Pro</a><a class="cta pass-cta" href="/pro/#passes" data-track="pro_click" data-track-label="nav_pass">$4 CAD Semester Pass</a><a class="cta" href="/#setup">Get started free</a></nav>
+    <nav aria-label="Main"><a href="/#setup">Set up</a><a href="/more-mcps/">All 14 tools</a><a href="/pro/">Pro</a><a class="cta" href="/#setup">Get started free</a></nav>
   </div>
 </header>
 <main>

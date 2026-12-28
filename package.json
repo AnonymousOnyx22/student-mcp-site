@@ -2,9 +2,10 @@
   "name": "student-mcp-site",
   "private": true,
   "type": "module",
-  "description": "student-mcp-hub.netlify.app: the free student MCP hub plus optional Pro passes (Netlify Functions).",
+  "description": "brightspacemcp.com: the free student MCP hub plus optional Pro passes (Cloudflare Pages).",
   "scripts": {
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "build": "node scripts/build.mjs"
   },
   "engines": {
     "node": ">=20"

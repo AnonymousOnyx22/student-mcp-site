@@ -1,7 +1,11 @@
-# Cloudflare Pages project for the Student MCP site.
-# Deploy: npx wrangler pages deploy . --project-name student-mcp-hub
-name = "student-mcp-hub"
-pages_build_output_dir = "."
+# Cloudflare Pages project for the store.
+# Build: npm run build. Deploy: npx wrangler@4 pages deploy --branch main
+name = "brightspacemcp"
+pages_build_output_dir = "dist"
 compatibility_date = "2026-12-01"
 # nodejs_compat provides node:crypto (HMAC license keys) and Buffer.
 compatibility_flags = ["nodejs_compat"]
+
+[vars]
+# Where Stripe sends buyers back. Change to https://brightspacemcp.com once the domain points here.
+PUBLIC_URL = "https://brightspacemcp.pages.dev"

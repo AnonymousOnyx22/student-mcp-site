@@ -99,16 +99,16 @@
 
       var t = 400;
       for (var i = 1; i <= s.q.length; i++) {
-        (function (n) { later(function () { typed.textContent = s.q.slice(0, n); }, t + n * 34); })(i);
+        (function (n) { later(function () { typed.textContent = s.q.slice(0, n); }, t + n * 18); })(i);
       }
-      t += s.q.length * 34 + 300;
+      t += s.q.length * 18 + 150;
       later(function () { caret.remove(); }, t);
 
       var tools = doc.createElement("div");
       tools.className = "hm-tools";
       stage.appendChild(tools);
       s.tools.forEach(function (name) {
-        t += 420;
+        t += 200;
         later(function () {
           var pill = doc.createElement("span");
           pill.className = "hm-tool hm-pop";
@@ -119,7 +119,7 @@
         }, t);
       });
 
-      t += 800;
+      t += 450;
       later(function () {
         tools.querySelectorAll(".hm-spin").forEach(function (sp) { sp.classList.add("hm-check"); });
         var ai = doc.createElement("div");

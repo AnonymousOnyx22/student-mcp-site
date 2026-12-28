@@ -1,4 +1,4 @@
-# student-mcp-hub.netlify.app
+# brightspacemcp.com
 
 Static site for the free, open source student MCP servers, plus the optional Pro pages.
 
@@ -16,18 +16,18 @@ npm test
 
 ## Cloudflare Pages
 
-The same repo also deploys to Cloudflare Pages with no build step. `functions/` holds thin
+The same repo also deploys to Cloudflare Pages. `npm run build` copies the public files to `dist/`. `functions/` holds thin
 Pages Function wrappers around `netlify/lib/pro.mjs`, and `netlify/functions/*` stays in place
 for Netlify. `_headers` sets the security headers on both hosts.
 
 ```
 npx wrangler login
-npx wrangler pages project create student-mcp-hub --production-branch main
-npx wrangler pages deploy . --project-name student-mcp-hub --branch main
+npm run build
+npx wrangler pages deploy --branch main
 ```
 
 Set the same environment variables (below) as Pages secrets, for example
-`npx wrangler pages secret put STRIPE_SECRET_KEY --project-name student-mcp-hub`.
+`npx wrangler pages secret put STRIPE_SECRET_KEY --project-name brightspacemcp`.
 Set `PUBLIC_URL` to the Pages URL or custom domain.
 
 ## Contact form
@@ -50,7 +50,7 @@ Set these in the Netlify (or Cloudflare Pages) environment variables, then redep
 - `LICENSE_SECRET`: random string, at least 32 characters, used to sign `bmp_` keys. Don't change it after keys are issued.
 - `STRIPE_PRICE_SEMESTER` (optional): Stripe one-time Price id for the $4 CAD Semester Pass. It is used only if that Price still charges $4 CAD; otherwise Checkout creates a $4 CAD line item.
 - `STRIPE_PRICE_YEAR` (optional): Stripe one-time Price id for the $9 CAD Full-Year Pass. It is used only if that Price still charges $9 CAD; otherwise Checkout creates a $9 CAD line item.
-- `PUBLIC_URL` (optional): defaults to `https://student-mcp-hub.netlify.app`.
+- `PUBLIC_URL` (optional): defaults to `https://brightspacemcp.com`.
 - `STRIPE_PORTAL_CONFIG` (optional): only used for legacy subscription keys.
 
 Checkout uses `mode: "payment"`. `/api/license` returns `active` only while the payment is paid, not refunded, and `now < expiresAt`.
