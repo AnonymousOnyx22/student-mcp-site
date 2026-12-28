@@ -689,7 +689,7 @@ test("GET /api/contact goes to /contact/ and other methods are rejected", async 
 
 test("the hosted Pro package includes the multi-LMS adapters", async () => {
   const { execFileSync } = await import("node:child_process");
-  const list = execFileSync("tar", ["tzf", (await import("node:url")).fileURLToPath(new URL("pro/brightspace-mcp-pro.tgz", root))], { encoding: "utf8" });
+  const list = execFileSync("tar", ["tzf", "brightspace-mcp-pro.tgz"], { cwd: new URL("pro/", root), encoding: "utf8" });
   assert.match(list, /package\/build\/pro\/lms-adapters\.js/);
   const { statSync } = await import("node:fs");
   assert.ok(statSync(new URL("pro/brightspace-mcp-pro.tgz", root)).size < 2 * 1024 * 1024);
